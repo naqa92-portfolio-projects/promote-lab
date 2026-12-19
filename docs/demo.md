@@ -10,9 +10,9 @@ devbox run -- task status
 
 ```text
 ENV       VERSION  DIGEST                PAGE
-dev       v1       sha256:ab40532bd332   http://dev.localtest.me:8088
-staging   v1       sha256:ab40532bd332   http://staging.localtest.me:8088
-prod      v1       sha256:ab40532bd332   http://prod.localtest.me:8088
+dev       v3       sha256:00d9d7bae5ac   http://dev.localtest.me:8088
+staging   v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
+prod      v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
 ```
 
 Trois environnements, un seul digest : c'est la même image, octet pour octet.
@@ -24,13 +24,13 @@ devbox run -- task release
 ```
 
 ```text
-   9s  build lancé
- 198s  v3 servie en dev
- 256s  v3 servie en staging
- 293s  PR de prod ouverte
+   6s  build lancé
+ 238s  v5 servie en dev
+ 359s  v5 servie en staging
+ 408s  PR de prod ouverte
 ```
 
-Personne n'intervient : la CI construit l'image et l'écrit en dev, puis chaque test réussi fait avancer la version. L'essentiel du temps va au build et au scan.
+Personne n'intervient : la CI construit l'image et la propose en dev, puis chaque test réussi fait avancer la version. Dev et staging passent par une PR que GitHub fusionne dès que la CI l'accepte.
 
 La chaîne s'arrête sur une PR. Elle change la version et son digest, rien d'autre :
 
@@ -42,18 +42,18 @@ La chaîne s'arrête sur une PR. Elle change la version et son digest, rien d'au
 devbox run -- task demo:canary
 ```
 
-La commande fusionne la PR, puis interroge la prod quarante fois à chaque ligne. Extrait :
+La commande approuve et fusionne la PR, puis interroge la prod quarante fois à chaque ligne. Extrait :
 
 ```text
-   7s  PR 7 fusionnée
-   8s  Healthy      trafic 100/0   40 × v1
-  17s  Paused       trafic 80/20   32 × v1, 8 × v3
-  48s  Progressing  trafic 80/20   32 × v1, 8 × v3
-  66s  Paused       trafic 50/50   18 × v1, 22 × v3
-  84s  Healthy      trafic 100/0   40 × v3
+  11s  PR 19 fusionnée
+  12s  Healthy      trafic 100/0   40 × v3
+  30s  Paused       trafic 80/20   32 × v3, 8 × v5
+  53s  Progressing  trafic 80/20   32 × v3, 8 × v5
+  71s  Paused       trafic 50/50   19 × v3, 21 × v5
+  89s  Healthy      trafic 100/0   40 × v5
 ```
 
-Le partage annoncé est bien celui que voient les utilisateurs. À la fin, v3 devient la version stable et reprend les 100 %.
+Le partage annoncé est bien celui que voient les utilisateurs. À la fin, v5 devient la version stable et reprend les 100 %.
 
 ![Argo Rollouts pendant l'analyse, à 20 % du trafic](img/canary.png)
 
@@ -66,11 +66,11 @@ devbox run -- task demo:broken
 La même image, avec une configuration de prod qui fait échouer 30 % des pages. Ni dev ni staging n'utilisent cette configuration : leurs tests restent verts.
 
 ```text
-  46s  PR 8 fusionnée
-  51s  Paused       trafic 80/20   1 × erreur, 39 × v3
-  74s  Paused       trafic 80/20   6 × erreur, 34 × v3
-  83s  Degraded     trafic 100/0   40 × v3
-  88s  après le retour en arrière : 40 × v3
+  52s  PR 20 fusionnée
+  58s  Paused       trafic 80/20   3 × erreur, 37 × v5
+  80s  Paused       trafic 80/20   4 × erreur, 36 × v5
+  89s  Degraded     trafic 100/0   40 × v5
+  95s  après le retour en arrière : 40 × v5
 ```
 
 Le canary est retiré 37 secondes après la fusion, sans intervention. Seules les requêtes envoyées à la nouvelle version ont pu échouer.
@@ -84,9 +84,9 @@ devbox run -- task demo:rollback
 Le canary a protégé les utilisateurs, mais Git décrit toujours la configuration cassée. La commande annule la PR :
 
 ```text
-   1s  à annuler : demo: configuration de prod qui échoue (#8)
-  36s  PR 9 fusionnée
-  42s  Healthy      trafic 100/0   40 × v3
+   1s  à annuler : demo: configuration de prod qui échoue (#20)
+  45s  PR 21 fusionnée
+  50s  Healthy      trafic 100/0   40 × v5
 ```
 
 Le même geste revient à une version précédente : voir [Exploitation](operations.md).
@@ -120,4 +120,27 @@ Un `deploy/prod/app.yaml` modifié à la main ne passe pas la CI :
 prod : deploy/prod/app.yaml ne vient pas du chart ; lancer scripts/render.sh prod
 ```
 
-Et `main` refuse un push direct : `Changes must be made through a pull request`.
+Un push direct est refusé, même avec une deploy key du dépôt :
+
+```text
+remote: error: GH013: Repository rule violations found for refs/heads/main.
+remote: - Changes must be made through a pull request.
+remote: - Required status check "check" is expected.
+```
+
+Et la PR de prod ne se fusionne pas sans approbation : `the base branch policy prohibits the merge`.
+
+## 8. Arrêter le gardien
+
+```bash
+devbox run -- task demo:no-kyverno
+```
+
+Sans Kyverno, plus personne ne lit les attestations. L'API server ferme donc la prod lui-même, sans toucher à l'application en marche :
+
+```text
+   0s  Kyverno arrêté : même l'image de la prod actuelle est refusée
+   1s  la prod répond toujours : 40 × v5
+   1s  Kyverno relancé
+  39s  image contrôlée et acceptée de nouveau
+```

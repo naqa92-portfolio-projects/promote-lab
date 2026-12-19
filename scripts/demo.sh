@@ -116,5 +116,20 @@ case "$1" in
     watch_rollout Healthy
     ;;
 
+  no-kyverno)
+    current=$IMAGE@$(yq .digest releases/prod.yaml)
+    scale() { kubectl -n kyverno scale deployment/kyverno-admission-controller --replicas="$1" > /dev/null; }
+    admitted() { try_pod prod "$current" | grep -q 'created (server dry run)'; }
+    trap 'scale 1' EXIT
+    scale 0
+    kubectl -n kyverno wait --for=delete pod -l app.kubernetes.io/component=admission-controller --timeout=60s > /dev/null
+    try_pod prod "$current" | grep -q "'kyverno-required' denied request" || { echo "La prod accepte des pods sans Kyverno" >&2; exit 1; }
+    say "Kyverno arrêté : même l'image de la prod actuelle est refusée"
+    say "la prod répond toujours : $(sample 40)"
+    scale 1
+    say "Kyverno relancé"
+    wait_for 120 "image contrôlée et acceptée de nouveau" admitted
+    ;;
+
   *) echo "démo inconnue : $1" >&2; exit 1 ;;
 esac

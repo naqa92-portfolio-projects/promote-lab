@@ -20,11 +20,11 @@ What the lab leaves out to stay readable, and what would justify adding it. The 
 | Grafana, logs and alerts | understanding an incident, not just detecting it | an on-call team; covered by [observability-lab](https://naqa92-portfolio-projects.github.io/observability-lab/) |
 | External Secrets | secrets out of Git, rotation | an application that has a secret |
 
-## Checks to add
+## Variations on the journey
 
-| Topic | Why |
+| Topic | What would justify it |
 |---|---|
-| New scan before production | catching a CVE published while the version was in staging |
-| Signed emergency path | skipping staging with a second approval, and a separate attestation that says so |
-| Fix from the production version | fixing without shipping `main`, when releases are far apart |
-| SLSA provenance | proving which commit the image comes from |
+| New scan before production | versions that stay in staging for days |
+| Signed emergency path | an on-call team that must be able to skip staging, with a second approval and an attestation that says so |
+| Fix from the production version | releases far apart, with `main` already well ahead |
+| SLSA provenance | images used by other teams or other companies |
