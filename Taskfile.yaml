@@ -66,7 +66,9 @@ tasks:
   environments:
     desc: Policy de prod, droits du smoke test, dev, staging et prod lus depuis Git, trafic simulé
     cmds:
-      - kubectl apply -f policies/ -f k8s/smoke-rbac.yaml -f k8s/ui.yaml
+      - kubectl apply -f k8s/smoke-rbac.yaml -f k8s/ui.yaml
+      # Le webhook de Kyverno refuse encore les connexions quelques instants après que son pod est prêt.
+      - timeout 60 sh -c 'until kubectl apply -f policies/; do sleep 2; done'
       - kubectl wait --for=jsonpath='{.status.conditionStatus.ready}'=true --timeout=120s imagevalidatingpolicy/tested-in-staging
       - task: token
       - kubectl apply -f argocd/apps.yaml
