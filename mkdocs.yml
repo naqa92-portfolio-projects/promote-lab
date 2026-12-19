@@ -1,0 +1,86 @@
+site_name: promote-lab
+site_description: Une même image de dev à la prod - GitOps, preuve de test, canary et retour arrière
+site_url: https://naqa92-portfolio-projects.github.io/promote-lab/
+repo_url: https://github.com/naqa92-portfolio-projects/promote-lab
+repo_name: promote-lab
+edit_uri: edit/main/docs/
+
+nav:
+  - Accueil: index.md
+  - Architecture: architecture.md
+  - Démo: demo.md
+  - Exploitation: operations.md
+  - Décisions: decisions.md
+  - Roadmap: roadmap.md
+
+theme:
+  name: material
+  language: fr
+  features:
+    - content.code.copy
+    - navigation.footer
+    - navigation.tracking
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Mode sombre
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: grey
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: Mode clair
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: fr
+          default: true
+          name: Français
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_description: "One image from dev to production: GitOps, proof of testing, canary and rollback"
+          nav_translations:
+            Accueil: Home
+            Démo: Demo
+            Exploitation: Operations
+            Décisions: Decisions
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: false
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - toc:
+      toc_depth: 3
+      permalink: "#"
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/naqa92-portfolio-projects
