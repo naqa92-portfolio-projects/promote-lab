@@ -1,0 +1,52 @@
+# Avant la fusion
+
+Deux façons d'essayer un changement avant qu'il parte en promotion : sur son poste, sans Kubernetes, puis dans un environnement à soi, créé par la PR.
+
+## Sur le poste
+
+Dans `promote-lab-app` :
+
+```bash
+devbox run -- task dev    # http://localhost:8080
+```
+
+| Ce qui change | Ce qui se passe | Temps mesuré |
+|---|---|---|
+| `main.py` | l'application redémarre, la même image tourne toujours | 2 s |
+| `Dockerfile` | Compose reconstruit l'image et la relance | 6 s |
+
+Le code est monté dans le conteneur : on développe dans l'image qui sera livrée, sans la reconstruire à chaque essai.
+
+## Dans la PR
+
+Poser le label `preview` sur une PR de `promote-lab-app` suffit. Dans le cluster, Argo CD lit la liste des PR toutes les 30 secondes et crée un environnement pour chacune :
+
+```mermaid
+flowchart LR
+  L["<b>PR</b><br/>label preview"] --> CI["<b>CI</b><br/>test, build, scan"]
+  CI -->|"image du commit"| N["<b>pr-4</b><br/>namespace dédié"]
+  L -->|"lue par Argo CD"| N
+  N --> U["pr-4.localtest.me"]
+```
+
+@@TEMPS@@
+
+La page affiche le commit de la PR, et sa couleur change avec lui :
+
+![Une preview, avec le numéro de la PR et son commit](img/preview.png)
+
+Une preview ne peut pas aller plus loin :
+
+- **Son projet Argo CD n'atteint que les namespaces `pr-*`**, jamais dev, staging ni la prod.
+- **Son image n'est pas signée** : Kyverno la refuse en prod.
+- **Une PR de fork n'en reçoit pas** : la CI ne publie pas d'image pour un code inconnu.
+
+## La montrer à quelqu'un
+
+Le cluster est sur un poste, l'adresse `localtest.me` n'y mène que depuis ce poste. Pour partager une preview le temps d'une relecture :
+
+```bash
+devbox run -- task preview:share PR=4
+```
+
+`cloudflared` affiche une adresse publique en `trycloudflare.com`, sans compte. Elle ne mène qu'à cette preview et disparaît avec Ctrl+C.

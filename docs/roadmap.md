@@ -2,12 +2,10 @@
 
 Ce que le lab laisse dehors pour rester lisible, et ce qui justifierait de l'ajouter. Les arguments sont dans les [Décisions](decisions.md).
 
-## Prochaines étapes
+## Prochaine étape
 
 | Sujet | Ce que cela montrera |
 |---|---|
-| Environnement par pull request | essayer une version avant de la fusionner |
-| Boucle de développement locale | du code à la PR sans Kubernetes |
 | Base de données et migrations | faire évoluer un schéma pendant que deux versions tournent |
 
 ## Briques écartées

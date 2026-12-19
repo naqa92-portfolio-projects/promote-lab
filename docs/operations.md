@@ -26,7 +26,8 @@ Cela demande deux habitudes :
 | Symptôme | Où regarder |
 |---|---|
 | Statut `dev/smoke` ou `staging/smoke` rouge sur le commit | `kubectl -n dev logs -l job-name --tail=20` |
-| Rien n'avance, aucun statut | le jeton `GITHUB_STATUS_TOKEN` manque ou a expiré : `task token` |
+| Rien n'avance, aucun statut, aucune preview | le jeton `GITHUB_STATUS_TOKEN` manque ou a expiré : `task token` |
+| La preview ne répond pas | `kubectl -n pr-<n> get pods` : `ImagePullBackOff` tant que la CI de la PR n'a pas publié l'image |
 | La PR de prod ne s'ouvre pas | l'onglet Actions, workflow `promote` |
 | Le canary est annulé | `kubectl -n prod describe analysisrun` : la valeur mesurée y figure |
 | Aucun nouveau pod en prod | `kubectl -n prod get events` : le message de Kyverno dit ce qui manque |

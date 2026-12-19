@@ -26,6 +26,8 @@ Permissions follow the folders: `CODEOWNERS` lets a new version move on its own 
 
 Argo CD can render a Helm chart itself. The lab renders it earlier, during promotion, and commits the result: the production PR shows exactly what will change in the cluster, and a Helm upgrade changes nothing silently.
 
+PR environments are the exception: Argo CD renders their chart itself, because their YAML disappears with them and nobody would review it.
+
 **What it costs**: generated files in the repository, and a CI check so that nobody edits them by hand.
 
 ## A commit status to move forward
@@ -76,6 +78,23 @@ The split goes through Gateway API, the Kubernetes standard, not through Traefik
 The canary analysis needs a metrics database, not an observability platform. A single server is enough, and answers the same query language as Prometheus.
 
 **What it costs**: one pod. Dashboards and alerts are the subject of [observability-lab](https://naqa92-portfolio-projects.github.io/observability-lab/).
+
+## Developing without Kubernetes
+
+A cluster on every developer's machine costs memory and time, for questions that rarely come up while writing code. Docker Compose runs the same image, with the code mounted inside. Whatever depends on Kubernetes shows up in the preview.
+
+**What it costs**: a second file that describes the application. When there are too many services to fit on one machine, Tilt or mirrord take over.
+
+## A preview on demand
+
+One environment per PR makes it possible to try a change before merging it. It is only created when the PR carries a label, because most PRs are reviewed without one. The cluster is the one reading the list of PRs: CI still has no access to the cluster.
+
+| Alternative | Why not here |
+|---|---|
+| CI runs `helm install` | more direct when it can reach the cluster, which is not the case here |
+| One vCluster per PR | useful when the PR changes resources shared by the cluster, such as a CRD |
+
+**What it costs**: one image per commit in the registry, and one read of GitHub every 30 seconds. A webhook replaces it when GitHub can reach Argo CD.
 
 ## Three namespaces, one cluster
 

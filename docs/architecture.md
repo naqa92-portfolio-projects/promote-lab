@@ -24,7 +24,7 @@ Chaque passage est une PR dans `promote-lab` : dev et staging fusionnent seuls u
 |---|---|
 | `chart/` | le modèle de l'application et les réglages de chaque environnement |
 | `releases/<env>.yaml` | la version et son digest, écrits par la promotion |
-| `deploy/<env>/app.yaml` | le YAML final, seul dossier lu par Argo CD |
+| `deploy/<env>/app.yaml` | le YAML final, seul dossier lu par Argo CD pour ces trois environnements |
 
 Promouvoir, c'est recopier `releases/<env>.yaml` dans l'environnement suivant et refaire le rendu. Un changement du chart suit le même chemin : dev l'applique aussitôt, staging et la prod à leur prochaine promotion. La CI refuse un `deploy/` qui ne correspond pas au rendu.
 
@@ -37,6 +37,8 @@ Promouvoir, c'est recopier `releases/<env>.yaml` dans l'environnement suivant et
 5. **Prod** : une personne approuve et fusionne. Kyverno vérifie la signature et l'attestation, puis le canary commence.
 
 Si dev a changé entre le test et la promotion, rien n'avance : le commit plus récent a son propre test.
+
+Avant tout cela, une PR de l'application peut recevoir son propre environnement : voir [Avant la fusion](development.md).
 
 ## Le canary
 
@@ -56,7 +58,7 @@ Au-delà de 5 % d'erreurs, ou sans mesure, tout le trafic revient à l'ancienne 
 | CI de l'application | deploy key sur `promote-lab`, sans accès à `main` | proposer la version de dev |
 | `promote.yml` | deploy key sans accès à `main`, jeton du workflow | ouvrir les PR, fusionner dev et staging, signer l'attestation |
 | Test dans le cluster | jeton limité aux statuts de commit | dire qu'un environnement marche |
-| Argo CD | aucun, le dépôt est public | lire Git |
+| Argo CD | aucun pour Git, le dépôt est public ; le même jeton pour la liste des PR | déployer, ouvrir et fermer les previews |
 | Personnes | PR contrôlée et approuvée, pas de push sur `main` | mettre en prod, changer la configuration |
 
 Aucun workflow n'a d'accès au cluster : c'est lui qui lit Git et qui appelle GitHub.
