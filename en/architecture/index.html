@@ -674,22 +674,12 @@
 
 <h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">#</a></h1>
 <pre class="mermaid"><code>flowchart LR
-  subgraph app["promote-lab-app"]
-    CI["CI: single build&lt;br/&gt;Grype scan · signature"]
-  end
-  CI --&gt;|image| G[("GHCR")]
-  subgraph git["promote-lab"]
-    D["deploy/dev"] --&gt; S["deploy/staging"] --&gt;|PR| P["deploy/prod"]
-  end
-  CI --&gt;|digest| D
-  subgraph kind["kind cluster"]
-    A["Argo CD"] --&gt; dev --&gt; T1["test"]
-    A --&gt; staging --&gt; T2["test"]
-    A --&gt; K{"Kyverno"} --&gt; prod["prod&lt;br/&gt;canary"]
-  end
-  git --&gt;|read by| A
-  T1 -.-&gt;|status dev/smoke| S
-  T2 -.-&gt;|status staging/smoke| P</code></pre>
+  CI["&lt;b&gt;CI&lt;/b&gt;&lt;br/&gt;build, scan&lt;br/&gt;signature"] --&gt;|digest| D["&lt;b&gt;dev&lt;/b&gt;&lt;br/&gt;test"]
+  D --&gt;|"test passed"| S["&lt;b&gt;staging&lt;/b&gt;&lt;br/&gt;test"]
+  S --&gt;|"test passed&lt;br/&gt;attestation"| PR{{"&lt;b&gt;PR&lt;/b&gt;&lt;br/&gt;merge"}}
+  PR --&gt; K{{"&lt;b&gt;Kyverno&lt;/b&gt;&lt;br/&gt;admission"}}
+  K --&gt; P["&lt;b&gt;prod&lt;/b&gt;&lt;br/&gt;canary"]</code></pre>
+<p>Each step is a commit in <code>promote-lab</code>. Argo CD applies it, then the cluster answers with a status on that commit.</p>
 <h2 id="two-repositories">Two repositories<a class="headerlink" href="#two-repositories" title="Permanent link">#</a></h2>
 <table>
 <thead>
@@ -713,10 +703,28 @@
 </tbody>
 </table>
 <h2 id="what-git-contains">What Git contains<a class="headerlink" href="#what-git-contains" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code>chart/                 the application template, and the settings of each environment
-releases/&lt;env&gt;.yaml    version and digest: two lines, written by the promotion
-deploy/&lt;env&gt;/app.yaml  the final YAML, rendered by scripts/render.sh; the only folder Argo CD reads
-</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chart/</code></td>
+<td>the application template and the settings of each environment</td>
+</tr>
+<tr>
+<td><code>releases/&lt;env&gt;.yaml</code></td>
+<td>the version and its digest, written by the promotion</td>
+</tr>
+<tr>
+<td><code>deploy/&lt;env&gt;/app.yaml</code></td>
+<td>the final YAML, the only folder Argo CD reads</td>
+</tr>
+</tbody>
+</table>
 <p>Promoting means copying <code>releases/&lt;env&gt;.yaml</code> to the next environment and rendering again. A chart change takes the same path: dev applies it at once, staging and production at their next promotion. CI rejects a <code>deploy/</code> that does not match the render.</p>
 <h2 id="the-journey-of-a-version">The journey of a version<a class="headerlink" href="#the-journey-of-a-version" title="Permanent link">#</a></h2>
 <ol>
