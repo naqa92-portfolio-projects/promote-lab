@@ -23,7 +23,7 @@ vars:
 
 tasks:
   up:
-    desc: Crée le cluster kind, installe la plateforme et déploie les trois environnements
+    desc: Crée le cluster kind, installe la plateforme et déploie staging et la prod
     cmds:
       - task: cluster
       - task: platform
@@ -70,7 +70,7 @@ tasks:
       - helm upgrade --install {{.NAME}} {{.CHART}} {{if .REPO}}--repo {{.REPO}} {{end}}--version {{.VERSION}} --namespace {{.NS}} --create-namespace -f helm/{{.VALUES}}.yaml --wait --timeout 5m > /dev/null
 
   environments:
-    desc: Policy de prod, droits du smoke test, staging et prod lus depuis Git, trafic simulé
+    desc: Policies, droits du smoke test, staging et prod lus depuis Git, trafic simulé
     cmds:
       - kubectl apply -f k8s/smoke-rbac.yaml -f k8s/ui.yaml
       # Le webhook de Kyverno refuse encore les connexions quelques instants après que son pod est prêt.

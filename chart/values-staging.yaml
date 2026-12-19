@@ -1,2 +1,4 @@
 environment: staging
+replicas: 2
+canary: true
 smoke: true

@@ -31,6 +31,7 @@ spec:
             releaseName: app
             valuesObject:
               environment: "pr-{{.number}}"
+              image: ghcr.io/naqa92-portfolio-projects/promote-lab-app-preview
               previewTag: "pr-{{.number}}-{{.head_sha}}"
         # Par la branche, pas par le commit : celle d'un fork n'est pas dans ce dépôt, donc une PR
         # de fork n'apporte aucun manifeste, même avec le label.

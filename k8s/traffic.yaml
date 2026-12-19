@@ -20,7 +20,9 @@ data:
     };
 
     export default function () {
-      http.get('http://traefik.traefik.svc/', { headers: { Host: 'prod.localtest.me' } });
+      for (const env of ['staging', 'prod']) {
+        http.get('http://traefik.traefik.svc/', { headers: { Host: `${env}.localtest.me` } });
+      }
     }
 ---
 apiVersion: apps/v1

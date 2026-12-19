@@ -1,5 +1,5 @@
-# En prod, chaque image est signée par la CI de l'application ET attestée « testée en staging »
-# par promote.yml. La signature dit d'où vient l'image, l'attestation dit par où elle est passée.
+# En staging et en prod, chaque image est signée par la CI de l'application. La prod exige en plus
+# l'attestation « testée en staging » de promote.yml : elle dit par où l'image est passée.
 # Seule exception, la base : ses images doivent être signées par CloudNativePG.
 apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
@@ -12,8 +12,10 @@ spec:
     timeoutSeconds: 30
   matchConstraints:
     namespaceSelector:
-      matchLabels:
-        kubernetes.io/metadata.name: prod
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [staging, prod]
     resourceRules:
       - apiGroups: [""]
         apiVersions: [v1]
@@ -79,5 +81,7 @@ spec:
       message: image de base de données non signée par CloudNativePG
     - expression: variables.application.all(ref, verifyImageSignatures(ref, [attestors.build]) > 0)
       message: image non signée par la CI de promote-lab-app
-    - expression: variables.application.all(ref, verifyAttestationSignatures(ref, attestations.staging, [attestors.promote]) > 0)
+    - expression: >-
+        object.metadata.namespace == 'staging' ||
+        variables.application.all(ref, verifyAttestationSignatures(ref, attestations.staging, [attestors.promote]) > 0)
       message: image jamais testée en staging

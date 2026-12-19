@@ -16,7 +16,7 @@ from_git() { git show "origin/main:releases/$1.yaml" | yq .digest; }
 running() { kubectl -n "$1" get pods -l app=app -o json | jq -r '[.items[].spec.containers[0].image | split("@")[1]] | unique | join(" ")'; }
 same_as_git() { [ "$(running "$1")" = "$(from_git "$1")" ]; }
 same_everywhere() { [ "$(running staging)" = "$(running prod)" ]; }
-refused() { try_pod prod "$1" | grep -q "$2"; }
+refused() { try_pod "$1" "$2" | grep -q "$3"; }
 accepted() { try_pod prod "$1" | grep -q 'created (server dry run)'; }
 notes_served() { curl -fsS -m 5 "http://$1.localtest.me:8088/" | grep -q "<li>"; }
 database_kept() { kubectl -n "$1" get cluster.postgresql.cnpg.io db -o json | jq -e '.metadata.annotations["argocd.argoproj.io/sync-options"] == "Prune=false,Delete=false"'; }
@@ -42,8 +42,10 @@ for env in staging prod; do
 done
 check "staging et prod servent le même digest" same_everywhere
 check "prod accepte l'image qu'elle sert" accepted "$IMAGE@$(from_git prod)"
-check "prod refuse une image signée mais jamais testée en staging" refused "$IMAGE@$(crane digest "$IMAGE:untested")" "jamais testée en staging"
-check "prod refuse une image que la CI n'a pas signée" refused python:3.15-alpine "non signée par la CI"
+check "prod refuse une image signée mais jamais testée en staging" refused prod "$IMAGE@$(crane digest "$IMAGE:untested")" "jamais testée en staging"
+for env in staging prod; do
+  check "$env refuse une image que la CI n'a pas signée" refused "$env" python:3.15-alpine "non signée par la CI"
+done
 check "prod se ferme si Kyverno est arrêté" guarded
 check "les requêtes de la prod sont mesurées" measured
 check "les previews n'atteignent que les namespaces pr-*" previews_confined
