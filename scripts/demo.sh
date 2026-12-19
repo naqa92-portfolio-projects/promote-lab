@@ -58,8 +58,7 @@ case "$1" in
     find_run() { number=$(gh run list -R "$APP_REPO" -w ci.yml -e workflow_dispatch --json number,createdAt --jq "[.[] | select(.createdAt >= \"$since\")][0].number // empty"); [ -n "$number" ]; }
     wait_for 60 "build lancé" find_run
     version=v$number
-    wait_for 400 "$version servie en intégration" serves integration "$version"
-    wait_for 300 "$version servie en staging" serves staging "$version"
+    wait_for 400 "$version servie en staging" serves staging "$version"
     wait_for 300 "PR de prod ouverte" prod_pr "$version"
     gh pr view promote/prod -R "$REPO" --json url --jq .url
     ;;
@@ -71,7 +70,7 @@ case "$1" in
     cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com \
       --certificate-identity "https://github.com/$APP_REPO/.github/workflows/ci.yml@refs/heads/main" \
       "$IMAGE@$digest" > /dev/null 2>&1 && echo "  valide"
-    echo "En intégration :";  try_pod integration "$IMAGE@$digest" | sed 's/^/  /'
+    echo "En staging :"; try_pod staging "$IMAGE@$digest" | sed 's/^/  /'
     echo "En prod :"; try_pod prod "$IMAGE@$digest" | grep -o 'image jamais testée en staging' | sort -u | sed 's/^/  refusée : /'
     echo "L'image de la prod actuelle, en prod :"; try_pod prod "$IMAGE@$current" | sed 's/^/  /'
     ;;
@@ -96,7 +95,7 @@ case "$1" in
       git commit --quiet -am "demo: configuration de prod qui échoue"
       git push --quiet origin "$branch" 2> /dev/null
     )
-    url=$(gh pr create -R "$REPO" --base main --head "$branch" --title "demo: configuration de prod qui échoue" --body "30 % des pages échouent, en prod seulement : ni l'intégration ni staging ne peuvent le voir.")
+    url=$(gh pr create -R "$REPO" --base main --head "$branch" --title "demo: configuration de prod qui échoue" --body "30 % des pages échouent, en prod seulement : staging ne peut pas le voir.")
     say "$url"
     merge "${url##*/}"
     watch_rollout Degraded

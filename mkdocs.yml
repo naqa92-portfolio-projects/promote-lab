@@ -1,5 +1,5 @@
 site_name: promote-lab
-site_description: Une même image de l'intégration à la prod - GitOps, preuve de test, canary et retour arrière
+site_description: Une même image de staging à la prod - GitOps, preuve de test, canary et retour arrière
 site_url: https://naqa92-portfolio-projects.github.io/promote-lab/
 repo_url: https://github.com/naqa92-portfolio-projects/promote-lab
 repo_name: promote-lab
@@ -56,7 +56,7 @@ plugins:
         - locale: en
           name: English
           build: true
-          site_description: "One image from integration to production: GitOps, proof of testing, canary and rollback"
+          site_description: "One image from staging to production: GitOps, proof of testing, canary and rollback"
           nav_translations:
             Accueil: Home
             Démo: Demo

@@ -1,6 +1,6 @@
 # promote-lab
 
-Une image de conteneur construite une seule fois passe de l'intégration à staging puis à la prod. Chaque environnement prouve que la version marche avant de la laisser avancer, et la prod refuse toute image qui n'est pas passée par staging.
+Une image de conteneur construite une seule fois passe de staging à la prod. Staging prouve que la version marche avant de la laisser avancer, et la prod refuse toute image qui n'est pas passée par staging.
 
 **Documentation : https://naqa92-portfolio-projects.github.io/promote-lab/**
 
@@ -18,7 +18,7 @@ Une image de conteneur construite une seule fois passe de l'intégration à stag
 Mesuré : 6 min 48 du build à la PR de prod sans intervention, une version qui échoue retirée seule en 37 s, un retour arrière en 11 s.
 
 ```bash
-devbox run -- task up              # cluster kind, plateforme, intégration, staging et prod
+devbox run -- task up              # cluster kind, plateforme, staging et prod
 devbox run -- task status          # la version de chaque environnement
 devbox run -- task verify          # vérification de bout en bout
 devbox run -- task demo:untested   # une image jamais testée en staging est refusée

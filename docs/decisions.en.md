@@ -4,13 +4,13 @@ Each choice comes with what it costs and what would change it. What stays out is
 
 ## Build once, promote a digest
 
-Rebuilding for each environment gives three different images: a dependency may have changed in between, and what was tested is no longer what ships. Here CI builds once, and each environment points to the image by its digest, which nobody can move. A tag can be rewritten.
+Rebuilding for each environment gives different images: a dependency may have changed in between, and what was tested is no longer what ships. Here CI builds once, and each environment points to the image by its digest, which nobody can move. A tag can be rewritten.
 
 **What it costs**: nothing specific to an environment can go into the image. Every difference goes through configuration.
 
 ## One repository for the application, one for deployment
 
-The application's CI can do only one thing elsewhere: propose a version for integration. The second repository's history reads like a release log, with no code commits in between, and a configuration change does not rebuild the image.
+The application's CI can do only one thing elsewhere: propose a version for staging. The second repository's history reads like a release log, with no code commits in between, and a configuration change does not rebuild the image.
 
 **What it costs**: a change that touches both code and its configuration takes two PRs.
 
@@ -18,9 +18,9 @@ The application's CI can do only one thing elsewhere: propose a version for inte
 
 One branch per environment means merging, with its conflicts and omissions. With one folder per environment on `main`, comparing staging and production means comparing two files.
 
-Permissions follow the folders: `CODEOWNERS` lets a new version move on its own in integration and staging, and requires an approval for everything else.
+Permissions follow the folders: `CODEOWNERS` lets a new version move on its own in staging, and requires an approval for everything else.
 
-**What it costs**: the same YAML exists three times, once per environment. It is generated, never copied by hand.
+**What it costs**: the same YAML exists once per environment. It is generated, never copied by hand.
 
 ## The final YAML in Git
 
@@ -47,17 +47,17 @@ The test runs in the cluster, where the application is reachable, and puts its r
 
 The simplest way would be to exempt deploy keys from the `main` rule. One stolen key would then be enough to write to production. Here nobody is exempt: CI pushes a branch, GitHub turns it into a PR and merges it when the check passes. The administrator, the only maintainer here, can merge their own PR without a second approval, never without the check.
 
-**What it costs**: three PRs per version, and about thirty seconds per environment.
+**What it costs**: two PRs per version, and about thirty seconds per environment.
 
-## Integration rather than dev
+## No permanent development environment
 
-Development happens before the merge, on the laptop and in the PR's preview. The first shared environment has a different role, and its name says so: checking `main` once every change is in, with the image that will reach production. A preview shows neither: it tests a single PR, with an image of its own.
+Development happens before the merge: on the laptop, then in the PR's preview, which disappears with it. After the merge, the candidate image goes straight to staging. A permanent integration environment in between would run the same test on the same image, four minutes earlier: staging already receives every change together, and its database already has a past.
 
-**What it costs**: four more minutes per version. A single team with good previews can do without it and give that role to staging; the environment pays off when staging has to stay stable for acceptance testing or for other teams.
+**What it costs**: a bad version blocks staging. With several teams or services, or if staging has to stay stable for acceptance testing, a permanent integration environment becomes useful again: one more folder and one more promotion step.
 
-## Integration and staging on their own, production by a person
+## Staging on its own, production by a person
 
-Integration and staging move as soon as the test passes: waiting for an approval would teach nothing. Production requires an approval, because when to release is a decision, not a test result.
+Staging moves as soon as CI passes: waiting for an approval would teach nothing. Production requires an approval, because when to release is a decision, not a test result.
 
 **What it costs**: production falls behind if nobody merges. With good test coverage and a proven canary, this step can go.
 
@@ -104,7 +104,7 @@ When the PR closes, everything goes: the namespace in the cluster, the images in
 
 **What it costs**: one read of GitHub every 30 seconds. A webhook replaces it when GitHub can reach Argo CD.
 
-## Three namespaces, one cluster
+## A single cluster
 
 A lab choice: everything fits on a laptop and starts in under three minutes. The subject is the journey of a version, and it would be the same with one cluster per environment.
 
