@@ -10,7 +10,7 @@
 devbox run -- task demo:rollback
 ```
 
-L'ancienne image est déjà attestée, donc acceptée. Argo Rollouts reconnaît une version récente et saute les paliers : elle a déjà fait ses preuves. Dans ce lab, v1 remplace v3 partout 11 secondes après la fusion.
+L'ancienne image est déjà attestée, donc acceptée. Argo Rollouts reconnaît une version récente et saute les paliers : elle a déjà fait ses preuves. Dans ce lab, v26 remplace v29 partout 19 secondes après la fusion. La base garde [le schéma de v29](database.md).
 
 ## Il faut corriger la prod maintenant
 
@@ -19,7 +19,7 @@ Le correctif prend le même chemin que le reste : staging, puis la PR de prod. I
 Cela demande deux habitudes :
 
 - **`main` est toujours livrable** : un travail inachevé est masqué par un réglage, pas gardé dans une branche. Sinon, le correctif embarque ce qui attendait.
-- **Une version reste compatible avec la précédente** : pendant un canary, les deux tournent ensemble, et un retour en arrière relance l'ancienne.
+- **Une version reste compatible avec la précédente** : pendant un canary, les deux tournent ensemble, et un retour en arrière relance l'ancienne [sur le nouveau schéma](database.md).
 
 ## Une vérification a échoué
 
@@ -29,6 +29,7 @@ Cela demande deux habitudes :
 | Rien n'avance, aucun statut, aucune preview | le jeton `GITHUB_STATUS_TOKEN` manque ou a expiré : `task token` |
 | La preview ne répond pas | `kubectl -n pr-<n> get pods` : `ImagePullBackOff` tant que la CI de la PR n'a pas publié l'image |
 | La PR de prod ne s'ouvre pas | l'onglet Actions, workflow `promote` |
+| Le déploiement attend, aucun nouveau pod | `kubectl -n <env> describe atlasmigration app` : le message de PostgreSQL y figure |
 | Le canary est annulé | `kubectl -n prod describe analysisrun` : la valeur mesurée y figure |
 | Aucun nouveau pod en prod | `kubectl -n prod get events` : le message de Kyverno dit ce qui manque |
 | `check` échoue sur une PR | `deploy/` ne vient pas du chart : lancer `./scripts/render.sh <env>` |

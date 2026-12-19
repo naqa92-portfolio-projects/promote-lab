@@ -13,9 +13,10 @@ Une image de conteneur construite une seule fois passe de staging à la prod. St
 | Déploiement | Argo CD lit le YAML final de `deploy/<env>` |
 | Promotion | un test dans le cluster pose un statut de commit, qui déclenche l'étape suivante ; la prod demande une approbation |
 | Admission | Kyverno exige la signature de la CI et l'attestation « testée en staging » ; sans lui, la prod se ferme |
+| Base de données | CloudNativePG et Atlas Operator : les migrations du commit passent avant l'application, la CI refuse celle qui casse la version en prod |
 | Mise en prod | canary Argo Rollouts, trafic partagé par Traefik (Gateway API), retour automatique si les erreurs montent |
 
-Mesuré : 6 min 48 du build à la PR de prod sans intervention, une version qui échoue retirée seule en 37 s, un retour arrière en 11 s.
+Mesuré : 5 min 43 du build à la PR de prod sans intervention, une version qui échoue retirée seule en 37 s, un retour arrière en 19 s.
 
 ```bash
 devbox run -- task up              # cluster kind, plateforme, staging et prod

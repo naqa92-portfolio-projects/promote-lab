@@ -85,6 +85,25 @@ The canary analysis needs a metrics database, not an observability platform. A s
 
 **What it costs**: one pod. Dashboards and alerts are the subject of [observability-lab](https://naqa92-portfolio-projects.github.io/observability-lab/).
 
+## Migrations before the application, run by an operator
+
+An application that migrates its database at startup does so in every pod, with rights on the schema, and a failure shows up during the canary. Here migrations come first: if they fail, no pod of the new version starts.
+
+| Alternative | Why not here |
+|---|---|
+| Migration at application startup | the old and the new version start pods at the same time during a canary |
+| Job before the deployment | works everywhere, but waiting, retries and safeguards have to be written |
+
+The files travel in the promotion PR, not in the image: Atlas Operator does not read images, and whoever approves production sees the SQL that will run. CI checks that they come from the commit of that image.
+
+**What it costs**: two operators, and a health check written for Argo CD, which does not yet know every answer Atlas gives.
+
+## The schema does not go back
+
+Reverting a version brings its image back, not its schema. A reverse migration would delete data written in the meantime. Every migration therefore stays compatible with the previous version, and CI enforces it by running the production image on the new schema.
+
+**What it costs**: renaming a column takes two versions, one that adds and one that removes.
+
 ## Developing without Kubernetes
 
 A cluster on every developer's machine costs memory and time, for questions that rarely come up while writing code. Docker Compose runs the same image, with the code mounted inside. Whatever depends on Kubernetes shows up in the preview.
@@ -106,7 +125,7 @@ When the PR closes, everything goes: the namespace in the cluster, the images in
 
 ## A single cluster
 
-A lab choice: everything fits on a laptop and starts in under three minutes. The subject is the journey of a version, and it would be the same with one cluster per environment.
+A lab choice: everything fits on a laptop and starts in four minutes. The subject is the journey of a version, and it would be the same with one cluster per environment.
 
 **In a real production**, production has its own cluster, so that a Kubernetes upgrade does not hit everything at once. Each cluster then has its own Argo CD, reading its `deploy/<env>` folder. The repository, the promotion and the attestation stay the same.
 

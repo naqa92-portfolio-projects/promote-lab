@@ -1,6 +1,6 @@
 # Demo
 
-The full journey of a version, to play after `task up`. Each command fails if the expected reaction does not happen. The commands print in French; their output is shown as is.
+The full journey of a version, to play after `task up`. Each command fails if the expected reaction does not happen. The commands print in French; their output is shown as is, from several runs, hence the different version numbers.
 
 ## 1. Where each environment stands
 
@@ -10,8 +10,8 @@ devbox run -- task status
 
 ```text
 ENV       VERSION  DIGEST                PAGE
-staging   v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
-prod      v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
+staging   v31      sha256:6d299ea96c7f   http://staging.localtest.me:8088
+prod      v31      sha256:6d299ea96c7f   http://prod.localtest.me:8088
 ```
 
 The same digest on both sides: it is the same image, byte for byte.
@@ -23,9 +23,9 @@ devbox run -- task release
 ```
 
 ```text
-   6s  build lancé
- 359s  v5 servie en staging
- 408s  PR de prod ouverte
+   7s  build lancé
+ 275s  v31 servie en staging
+ 343s  PR de prod ouverte
 ```
 
 Nobody steps in: CI builds the image and proposes it for staging, in a PR that GitHub merges as soon as the check passes. Once the test passes in staging, the production PR opens.
@@ -43,15 +43,15 @@ devbox run -- task demo:canary
 The command approves and merges the PR, then queries production forty times per line. Excerpt:
 
 ```text
-  11s  PR 19 fusionnée
-  12s  Healthy      trafic 100/0   40 × v3
-  30s  Paused       trafic 80/20   32 × v3, 8 × v5
-  53s  Progressing  trafic 80/20   32 × v3, 8 × v5
-  71s  Paused       trafic 50/50   19 × v3, 21 × v5
-  89s  Healthy      trafic 100/0   40 × v5
+   9s  PR 40 fusionnée
+  10s  Healthy      trafic 100/0   40 × v26
+  28s  Paused       trafic 80/20   32 × v26, 8 × v31
+  55s  Progressing  trafic 80/20   32 × v26, 8 × v31
+  82s  Paused       trafic 50/50   21 × v26, 19 × v31
+  91s  Healthy      trafic 100/0   40 × v31
 ```
 
-The announced split is the one users really see. At the end, v5 becomes the stable version and takes over the 100%.
+The announced split is the one users really see. At the end, v31 becomes the stable version and takes over the 100%.
 
 ![Argo Rollouts during the analysis, at 20% of traffic](img/canary.png)
 
