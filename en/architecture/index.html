@@ -807,6 +807,7 @@
 <li><strong>The commit status triggers the attestation</strong>: whoever can post a status on <code>promote-lab</code> can pass a dev version off as tested.</li>
 <li><strong>A single cluster</strong>: dev, staging and production share one control plane. A cluster outage hits all three.</li>
 <li><strong>Admission depends on Sigstore and GHCR</strong>: if they are unreachable, no new pod enters production. Running pods keep running.</li>
+<li><strong>Stopping Kyverno opens production</strong>: scaled down to zero, it removes its own webhooks, and any image gets in until it is back. If it crashes, on the other hand, no pod gets in.</li>
 </ul>
 
 

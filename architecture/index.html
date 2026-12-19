@@ -807,6 +807,7 @@
 <li><strong>Le statut de commit déclenche l'attestation</strong> : qui peut poser un statut sur <code>promote-lab</code> peut faire passer une version de dev pour testée.</li>
 <li><strong>Un seul cluster</strong> : dev, staging et la prod partagent le même plan de contrôle. Une panne du cluster les touche tous.</li>
 <li><strong>L'admission dépend de Sigstore et de GHCR</strong> : s'ils sont injoignables, aucun nouveau pod n'entre en prod. Les pods en place continuent de tourner.</li>
+<li><strong>Arrêter Kyverno ouvre la prod</strong> : réduit à zéro réplique, il retire ses propres webhooks, et toute image passe jusqu'à son retour. S'il plante, au contraire, aucun pod n'entre.</li>
 </ul>
 
 
