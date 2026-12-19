@@ -10,6 +10,7 @@ nav:
   - Architecture: architecture.md
   - Démo: demo.md
   - Avant la fusion: development.md
+  - Base de données: database.md
   - Exploitation: operations.md
   - Décisions: decisions.md
   - Roadmap: roadmap.md
@@ -41,6 +42,8 @@ theme:
         icon: material/brightness-4
         name: Mode clair
 
+exclude_docs: WORKAROUNDS.md
+
 plugins:
   - search
   - i18n:
@@ -61,6 +64,7 @@ plugins:
             Accueil: Home
             Démo: Demo
             Avant la fusion: Before the merge
+            Base de données: Database
             Exploitation: Operations
             Décisions: Decisions
 

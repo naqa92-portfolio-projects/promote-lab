@@ -24,7 +24,7 @@ Chaque passage est une PR dans `promote-lab` : staging fusionne seul une fois la
 |---|---|
 | `chart/` | le modèle de l'application et les réglages de chaque environnement |
 | `releases/<env>.yaml` | la version et son digest, écrits par la promotion |
-| `deploy/<env>/app.yaml` | le YAML final, seul dossier lu par Argo CD pour staging et la prod |
+| `deploy/<env>/` | le YAML final de l'application, de sa base et de ses [migrations](database.md), seul dossier lu par Argo CD pour staging et la prod |
 
 Promouvoir, c'est recopier la version de staging en prod et refaire le rendu. Un changement du chart suit le même chemin : staging l'applique aussitôt, la prod à sa prochaine promotion. La CI refuse un `deploy/` qui ne correspond pas au rendu.
 

@@ -13,6 +13,7 @@ Le développement se fait sur le poste et dans une preview par PR. Après la fus
 - **Personne au-dessus des règles** : ni clé ni robot n'écrit sur `main`, et la prod demande une approbation.
 - **Une mise en prod progressive** : 20 % du trafic, une analyse des erreurs, puis le reste. Une version qui échoue est retirée seule.
 - **Un retour arrière banal** : annuler la PR de prod.
+- **Une base qui évolue sans coupure** : les [migrations](database.md) passent avant l'application, et la CI refuse celle qui casserait la version en place.
 
 Le choix de chaque brique, et ce qu'il coûte : [Décisions](decisions.md).
 
@@ -20,19 +21,19 @@ Le choix de chaque brique, et ce qu'il coûte : [Décisions](decisions.md).
 
 | Mesure | Résultat | Comment la refaire |
 |---|---|---|
-| Du lancement du build à la PR de prod, sans intervention | 6 min 48 | `task release` |
-| De l'ouverture d'une PR à sa preview | 1 min 54 | label `preview` |
-| Version saine, de la fusion à 100 % du trafic | 78 s, 720 requêtes, aucune erreur | `task demo:canary` |
+| Du lancement du build à la PR de prod, sans intervention | 5 min 43 | `task release` |
+| De l'ouverture d'une PR à sa preview | 3 min 38 | label `preview` |
+| Version saine, de la fusion à 100 % du trafic | 82 s, 2 760 requêtes, aucune erreur | `task demo:canary` |
 | Version qui échoue, de la fusion au retrait automatique | 37 s, 21 requêtes en erreur sur 280 | `task demo:broken` |
-| Retour à la version précédente, après la fusion | 11 s | `task demo:rollback` |
-| Installation complète, cluster compris | 2 min 15 à 2 min 40 | `task up` |
-| Affirmations de cette documentation vérifiées par une commande | 16 sur 16 | `task verify` |
+| Retour à la version précédente, après la fusion | 19 s | `task demo:rollback` |
+| Installation complète, cluster compris | 3 min 50 | `task up` |
+| Affirmations de cette documentation vérifiées par une commande | 19 sur 19 | `task verify` |
 
 Mesuré le 19 décembre 2026 sur un portable, avec un cluster kind et les runners gratuits de GitHub.
 
 ## Lancer le lab
 
-Prérequis : Linux ou WSL2, Docker et [devbox](https://www.jetify.com/devbox), qui fournit les outils aux versions du dépôt. Compter 5 Go de mémoire et trois minutes.
+Prérequis : Linux ou WSL2, Docker et [devbox](https://www.jetify.com/devbox), qui fournit les outils aux versions du dépôt. Compter 5 Go de mémoire et quatre minutes.
 
 ```bash
 git clone https://github.com/naqa92-portfolio-projects/promote-lab.git

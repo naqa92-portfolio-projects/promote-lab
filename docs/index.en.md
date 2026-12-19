@@ -13,6 +13,7 @@ Development happens on the laptop and in one preview per PR. After the merge, a 
 - **Nobody above the rules**: no key and no robot writes to `main`, and production requires an approval.
 - **Progressive delivery**: 20% of traffic, an error analysis, then the rest. A failing version is withdrawn automatically.
 - **An uneventful rollback**: revert the production PR.
+- **A database that changes without downtime**: [migrations](database.md) run before the application, and CI refuses one that would break the version in place.
 
 Why each component was chosen, and what it costs: [Decisions](decisions.md).
 
@@ -20,19 +21,19 @@ Why each component was chosen, and what it costs: [Decisions](decisions.md).
 
 | Measurement | Result | How to repeat it |
 |---|---|---|
-| From build start to the production PR, hands off | 6 min 48 s | `task release` |
-| From opening a PR to its preview | 1 min 54 s | `preview` label |
-| Healthy version, from merge to 100% of traffic | 78 s, 720 requests, no error | `task demo:canary` |
+| From build start to the production PR, hands off | 5 min 43 s | `task release` |
+| From opening a PR to its preview | 3 min 38 s | `preview` label |
+| Healthy version, from merge to 100% of traffic | 82 s, 2,760 requests, no error | `task demo:canary` |
 | Failing version, from merge to automatic withdrawal | 37 s, 21 failed requests out of 280 | `task demo:broken` |
-| Back to the previous version, after the merge | 11 s | `task demo:rollback` |
-| Full installation, cluster included | 2 min 15 s to 2 min 40 s | `task up` |
-| Claims in this documentation checked by one command | 16 out of 16 | `task verify` |
+| Back to the previous version, after the merge | 19 s | `task demo:rollback` |
+| Full installation, cluster included | 3 min 50 s | `task up` |
+| Claims in this documentation checked by one command | 19 out of 19 | `task verify` |
 
 Measured on 19 December 2026 on a laptop, with a kind cluster and GitHub's free runners.
 
 ## Run the lab
 
-Prerequisites: Linux or WSL2, Docker and [devbox](https://www.jetify.com/devbox), which provides the tools at the versions pinned in the repository. Allow 5 GB of memory and three minutes.
+Prerequisites: Linux or WSL2, Docker and [devbox](https://www.jetify.com/devbox), which provides the tools at the versions pinned in the repository. Allow 5 GB of memory and four minutes.
 
 ```bash
 git clone https://github.com/naqa92-portfolio-projects/promote-lab.git

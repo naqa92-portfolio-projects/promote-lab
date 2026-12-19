@@ -1,6 +1,6 @@
 # Démo
 
-Le parcours complet d'une version, à jouer après `task up`. Chaque commande échoue si la réaction attendue n'a pas lieu.
+Le parcours complet d'une version, à jouer après `task up`. Chaque commande échoue si la réaction attendue n'a pas lieu. Les sorties viennent de plusieurs passages, d'où des numéros de version différents.
 
 ## 1. Où en est chaque environnement
 
@@ -10,8 +10,8 @@ devbox run -- task status
 
 ```text
 ENV       VERSION  DIGEST                PAGE
-staging   v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
-prod      v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
+staging   v31      sha256:6d299ea96c7f   http://staging.localtest.me:8088
+prod      v31      sha256:6d299ea96c7f   http://prod.localtest.me:8088
 ```
 
 Le même digest des deux côtés : c'est la même image, octet pour octet.
@@ -23,9 +23,9 @@ devbox run -- task release
 ```
 
 ```text
-   6s  build lancé
- 359s  v5 servie en staging
- 408s  PR de prod ouverte
+   7s  build lancé
+ 275s  v31 servie en staging
+ 343s  PR de prod ouverte
 ```
 
 Personne n'intervient : la CI construit l'image et la propose en staging, par une PR que GitHub fusionne dès que le contrôle passe. Le test réussi en staging ouvre ensuite la PR de prod.
@@ -43,15 +43,15 @@ devbox run -- task demo:canary
 La commande approuve et fusionne la PR, puis interroge la prod quarante fois à chaque ligne. Extrait :
 
 ```text
-  11s  PR 19 fusionnée
-  12s  Healthy      trafic 100/0   40 × v3
-  30s  Paused       trafic 80/20   32 × v3, 8 × v5
-  53s  Progressing  trafic 80/20   32 × v3, 8 × v5
-  71s  Paused       trafic 50/50   19 × v3, 21 × v5
-  89s  Healthy      trafic 100/0   40 × v5
+   9s  PR 40 fusionnée
+  10s  Healthy      trafic 100/0   40 × v26
+  28s  Paused       trafic 80/20   32 × v26, 8 × v31
+  55s  Progressing  trafic 80/20   32 × v26, 8 × v31
+  82s  Paused       trafic 50/50   21 × v26, 19 × v31
+  91s  Healthy      trafic 100/0   40 × v31
 ```
 
-Le partage annoncé est bien celui que voient les utilisateurs. À la fin, v5 devient la version stable et reprend les 100 %.
+Le partage annoncé est bien celui que voient les utilisateurs. À la fin, v31 devient la version stable et reprend les 100 %.
 
 ![Argo Rollouts pendant l'analyse, à 20 % du trafic](img/canary.png)
 

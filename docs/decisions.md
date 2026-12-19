@@ -85,6 +85,25 @@ L'analyse du canary a besoin d'une base de métriques, pas d'une plateforme d'ob
 
 **Ce que ça coûte** : un pod. Les tableaux de bord et les alertes sont le sujet d'[observability-lab](https://naqa92-portfolio-projects.github.io/observability-lab/).
 
+## Les migrations avant l'application, par un opérateur
+
+Une application qui migre sa base au démarrage le fait dans chaque pod, avec des droits sur le schéma, et un échec se découvre pendant le canary. Ici les migrations passent avant : si elles échouent, aucun pod de la nouvelle version ne démarre.
+
+| Alternative | Pourquoi pas ici |
+|---|---|
+| Migration au démarrage de l'application | l'ancienne et la nouvelle version démarrent des pods en même temps pendant un canary |
+| Job avant le déploiement | marche partout, mais il faut écrire l'attente, les reprises et les sécurités |
+
+Les fichiers voyagent dans la PR de promotion, et non dans l'image : Atlas Operator ne lit pas une image, et la personne qui approuve la prod voit le SQL qui va s'exécuter. La CI vérifie qu'ils viennent du commit de cette image.
+
+**Ce que ça coûte** : deux opérateurs, et un contrôle de santé écrit pour Argo CD, qui ne connaît pas encore toutes les réponses d'Atlas.
+
+## Le schéma ne revient pas en arrière
+
+Annuler une version ramène son image, pas son schéma. Une migration inverse supprimerait des données écrites entre-temps. Chaque migration reste donc compatible avec la version précédente, et la CI l'impose en lançant l'image de la prod sur le nouveau schéma.
+
+**Ce que ça coûte** : renommer une colonne demande deux versions, une qui ajoute et une qui retire.
+
 ## Développer sans Kubernetes
 
 Un cluster sur le poste de chaque développeur coûte de la mémoire et du temps, pour des questions qui se posent rarement en écrivant du code. Docker Compose lance la même image, avec le code monté dedans. Ce qui dépend de Kubernetes se voit dans la preview.
@@ -106,7 +125,7 @@ Un environnement par PR permet d'essayer un changement avant de le fusionner. Il
 
 ## Un seul cluster
 
-Un choix de lab : tout tient sur un portable et démarre en moins de trois minutes. Le sujet est le parcours d'une version, et il serait le même avec un cluster par environnement.
+Un choix de lab : tout tient sur un portable et démarre en quatre minutes. Le sujet est le parcours d'une version, et il serait le même avec un cluster par environnement.
 
 **En production**, la prod a son propre cluster, pour qu'une mise à jour de Kubernetes ne touche pas tout à la fois. Chaque cluster a alors son Argo CD, qui lit son dossier `deploy/<env>`. Le dépôt, la promotion et l'attestation ne changent pas.
 

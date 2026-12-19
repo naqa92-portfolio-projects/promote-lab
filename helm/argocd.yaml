@@ -28,7 +28,7 @@ configs:
       hs.message = ready.message ~= "" and ready.message or ready.reason
       if ready.status == "True" then
         hs.status = "Healthy"
-      elseif ready.reason == "ProtectedFlowError" then
+      elseif ready.message == "migrate down is not allowed, set `migrateDown.allow` to true to allow downgrade" then
         -- Après un retour arrière, le schéma garde les migrations de la version retirée.
         hs.status = "Healthy"
         hs.message = "Schema ahead of this version"

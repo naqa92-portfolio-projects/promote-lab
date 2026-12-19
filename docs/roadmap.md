@@ -2,12 +2,6 @@
 
 Ce que le lab laisse dehors pour rester lisible, et ce qui justifierait de l'ajouter. Les arguments sont dans les [Décisions](decisions.md).
 
-## Prochaine étape
-
-| Sujet | Ce que cela montrera |
-|---|---|
-| Base de données et migrations | faire évoluer un schéma pendant que deux versions tournent |
-
 ## Briques écartées
 
 | Brique | Ce qu'elle apporterait | Ce qui la justifierait |
@@ -16,12 +10,17 @@ Ce que le lab laisse dehors pour rester lisible, et ce qui justifierait de l'ajo
 | Kargo | une vue de toutes les versions en route, le choix de celle qui avance | plusieurs services, ou un workflow qui déborde |
 | GitOps Promoter | une PR par environnement pour toute la configuration | beaucoup d'environnements à garder en phase |
 | Grafana, logs et alertes | comprendre un incident, pas seulement le détecter | une équipe d'astreinte ; couvert par [observability-lab](https://naqa92-portfolio-projects.github.io/observability-lab/) |
+| Sauvegardes et restauration de la base | revenir à un instant donné après une erreur humaine | toute base dont les données comptent |
+| Réplicas PostgreSQL | survivre à la perte d'un nœud | une vraie production, sur plusieurs nœuds |
 | External Secrets | secrets hors de Git, rotation | une application qui a un secret |
 
 ## Variantes du parcours
 
 | Sujet | Ce qui la justifierait |
 |---|---|
+| Intégration permanente | plusieurs équipes ou services, ou un staging qui doit rester stable |
+| Merge queue | beaucoup de PR fusionnées en même temps, à tester ensemble avant la fusion |
+| Copie anonymisée des données dans les previews | des migrations dont le risque dépend du volume ou du contenu réel |
 | Nouveau scan avant la prod | des versions qui restent plusieurs jours en staging |
 | Passage d'urgence signé | une astreinte qui doit pouvoir sauter staging, avec une seconde approbation et une attestation qui le dit |
 | Correctif depuis la version de prod | des livraisons espacées, où `main` a déjà beaucoup avancé |

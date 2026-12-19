@@ -10,10 +10,12 @@ In `promote-lab-app`:
 devbox run -- task dev    # http://localhost:8080
 ```
 
+The command also starts PostgreSQL and applies the [migrations](database.md): 6 s in all, with the images already there.
+
 | What changes | What happens | Measured time |
 |---|---|---|
 | `main.py` | the application restarts, still in the same image | 2 s |
-| `Dockerfile` | Compose rebuilds the image and starts it again | 6 s |
+| `Dockerfile` or dependencies | Compose rebuilds the image and starts it again | 2 to 6 s |
 
 The code is mounted into the container: you develop in the image that will ship, without rebuilding it for each attempt.
 
@@ -31,7 +33,7 @@ flowchart LR
 
 | Action | Result | Measured time |
 |---|---|---|
-| Open a PR with the label | the preview answers | 1 min 54 s, of which 1 min 45 s of CI |
+| Open a PR with the label | the preview answers | 3 min 38 s, of which 2 min 55 s of CI |
 | Push a commit | the preview moves to the new commit, the old one answers until then | 2 min 30 s |
 | Remove the label or close the PR | the environment is deleted, namespace included | 70 s |
 | Close the PR | its images leave the registry | 13 s |
