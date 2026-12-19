@@ -33,7 +33,8 @@ flowchart LR
 |---|---|---|
 | Ouvrir une PR avec le label | la preview répond | 1 min 54, dont 1 min 45 de CI |
 | Pousser un commit | la preview passe au nouveau commit, l'ancien répond jusque-là | 2 min 30 |
-| Retirer le label ou fermer la PR | tout est supprimé, namespace compris | 70 s |
+| Retirer le label ou fermer la PR | l'environnement est supprimé, namespace compris | 70 s |
+| Fermer la PR | ses images quittent le registre | 13 s |
 
 La page affiche le commit de la PR, et sa couleur change avec lui :
 
@@ -42,7 +43,7 @@ La page affiche le commit de la PR, et sa couleur change avec lui :
 Une preview ne peut pas aller plus loin :
 
 - **Son projet Argo CD n'atteint que les namespaces `pr-*`**, jamais dev, staging ni la prod.
-- **Son image n'est pas signée** : Kyverno la refuse en prod.
+- **Son image ne sert qu'à l'essai** : non signée, donc refusée en prod par Kyverno. Celle qui passe de dev à la prod est construite une seule fois, après la fusion.
 - **Une PR de fork n'en reçoit pas** : la CI ne publie pas d'image pour un code inconnu.
 
 ## La montrer à quelqu'un

@@ -94,7 +94,9 @@ One environment per PR makes it possible to try a change before merging it. It i
 | CI runs `helm install` | more direct when it can reach the cluster, which is not the case here |
 | One vCluster per PR | useful when the PR changes resources shared by the cluster, such as a CRD |
 
-**What it costs**: one image per commit in the registry, and one read of GitHub every 30 seconds. A webhook replaces it when GitHub can reach Argo CD.
+When the PR closes, everything goes: the namespace in the cluster, the images in the registry.
+
+**What it costs**: one read of GitHub every 30 seconds. A webhook replaces it when GitHub can reach Argo CD.
 
 ## Three namespaces, one cluster
 

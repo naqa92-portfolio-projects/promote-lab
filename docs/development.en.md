@@ -33,7 +33,8 @@ flowchart LR
 |---|---|---|
 | Open a PR with the label | the preview answers | 1 min 54 s, of which 1 min 45 s of CI |
 | Push a commit | the preview moves to the new commit, the old one answers until then | 2 min 30 s |
-| Remove the label or close the PR | everything is deleted, namespace included | 70 s |
+| Remove the label or close the PR | the environment is deleted, namespace included | 70 s |
+| Close the PR | its images leave the registry | 13 s |
 
 The page shows the PR's commit, and its colour changes with it:
 
@@ -42,7 +43,7 @@ The page shows the PR's commit, and its colour changes with it:
 A preview cannot go any further:
 
 - **Its Argo CD project only reaches `pr-*` namespaces**, never dev, staging or production.
-- **Its image is not signed**: Kyverno rejects it in production.
+- **Its image is only for trying things out**: unsigned, so Kyverno refuses it in production. The one that goes from dev to production is built once, after the merge.
 - **A PR from a fork does not get one**: CI does not publish an image for unknown code.
 
 ## Showing it to someone
