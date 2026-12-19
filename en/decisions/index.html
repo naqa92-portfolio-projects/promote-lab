@@ -983,7 +983,8 @@
 </tr>
 </tbody>
 </table>
-<p><strong>What it costs</strong>: one image per commit in the registry, and one read of GitHub every 30 seconds. A webhook replaces it when GitHub can reach Argo CD.</p>
+<p>When the PR closes, everything goes: the namespace in the cluster, the images in the registry.</p>
+<p><strong>What it costs</strong>: one read of GitHub every 30 seconds. A webhook replaces it when GitHub can reach Argo CD.</p>
 <h2 id="three-namespaces-one-cluster">Three namespaces, one cluster<a class="headerlink" href="#three-namespaces-one-cluster" title="Permanent link">#</a></h2>
 <p>A lab choice: everything fits on a laptop and starts in under three minutes. The subject is the journey of a version, and it would be the same with one cluster per environment.</p>
 <p><strong>In a real production</strong>, production has its own cluster, so that a Kubernetes upgrade does not hit everything at once. Each cluster then has its own Argo CD, reading its <code>deploy/&lt;env&gt;</code> folder. The repository, the promotion and the attestation stay the same.</p>

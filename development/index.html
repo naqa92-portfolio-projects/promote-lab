@@ -689,8 +689,13 @@
 </tr>
 <tr>
 <td>Retirer le label ou fermer la PR</td>
-<td>tout est supprimé, namespace compris</td>
+<td>l'environnement est supprimé, namespace compris</td>
 <td>70 s</td>
+</tr>
+<tr>
+<td>Fermer la PR</td>
+<td>ses images quittent le registre</td>
+<td>13 s</td>
 </tr>
 </tbody>
 </table>
@@ -699,7 +704,7 @@
 <p>Une preview ne peut pas aller plus loin :</p>
 <ul>
 <li><strong>Son projet Argo CD n'atteint que les namespaces <code>pr-*</code></strong>, jamais dev, staging ni la prod.</li>
-<li><strong>Son image n'est pas signée</strong> : Kyverno la refuse en prod.</li>
+<li><strong>Son image ne sert qu'à l'essai</strong> : non signée, donc refusée en prod par Kyverno. Celle qui passe de dev à la prod est construite une seule fois, après la fusion.</li>
 <li><strong>Une PR de fork n'en reçoit pas</strong> : la CI ne publie pas d'image pour un code inconnu.</li>
 </ul>
 <h2 id="la-montrer-a-quelquun">La montrer à quelqu'un<a class="headerlink" href="#la-montrer-a-quelquun" title="Permanent link">#</a></h2>

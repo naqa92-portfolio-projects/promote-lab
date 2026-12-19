@@ -983,7 +983,8 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Ce que ça coûte</strong> : une image par commit dans le registre, et une lecture de GitHub toutes les 30 secondes. Un webhook la remplace quand GitHub peut joindre Argo CD.</p>
+<p>À la fermeture de la PR, tout disparaît : le namespace dans le cluster, les images dans le registre.</p>
+<p><strong>Ce que ça coûte</strong> : une lecture de GitHub toutes les 30 secondes. Un webhook la remplace quand GitHub peut joindre Argo CD.</p>
 <h2 id="trois-namespaces-un-cluster">Trois namespaces, un cluster<a class="headerlink" href="#trois-namespaces-un-cluster" title="Permanent link">#</a></h2>
 <p>Un choix de lab : tout tient sur un portable et démarre en moins de trois minutes. Le sujet est le parcours d'une version, et il serait le même avec un cluster par environnement.</p>
 <p><strong>En production</strong>, la prod a son propre cluster, pour qu'une mise à jour de Kubernetes ne touche pas tout à la fois. Chaque cluster a alors son Argo CD, qui lit son dossier <code>deploy/&lt;env&gt;</code>. Le dépôt, la promotion et l'attestation ne changent pas.</p>
