@@ -1,6 +1,6 @@
 # promote-lab
 
-A container image is built once, then moves from dev to staging to production without ever being rebuilt. Git says what runs where, each environment proves the version works before letting it through, and production rejects any image that has not been through staging.
+Development happens on the laptop and in one preview per PR. After the merge, a container image is built once, then moves from integration to staging to production without ever being rebuilt. Git says what runs where, each environment proves the version works before letting it through, and production rejects any image that has not been through staging.
 
 ![The production PR: one version and one digest change, nothing else](img/pr-prod.png)
 
@@ -37,13 +37,13 @@ Prerequisites: Linux or WSL2, Docker and [devbox](https://www.jetify.com/devbox)
 ```bash
 git clone https://github.com/naqa92-portfolio-projects/promote-lab.git
 cd promote-lab
-devbox run -- task up       # kind cluster, platform, dev, staging and production
+devbox run -- task up       # kind cluster, platform, integration, staging and production
 devbox run -- task verify   # checks end to end what this documentation claims
 ```
 
 | Address | Content |
 |---|---|
-| <http://dev.localtest.me:8088>, [staging](http://staging.localtest.me:8088), [prod](http://prod.localtest.me:8088) | the application in each environment |
+| <http://integration.localtest.me:8088>, [staging](http://staging.localtest.me:8088), [prod](http://prod.localtest.me:8088) | the application in each environment |
 | <http://argocd.localtest.me:8088> | Argo CD, read-only |
 | <http://rollouts.localtest.me:8088/rollouts/prod> | Argo Rollouts, during a canary |
 

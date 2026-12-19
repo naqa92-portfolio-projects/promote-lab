@@ -42,8 +42,8 @@ The page shows the PR's commit, and its colour changes with it:
 
 A preview cannot go any further:
 
-- **Its Argo CD project only reaches `pr-*` namespaces**, never dev, staging or production.
-- **Its image is only for trying things out**: unsigned, so Kyverno refuses it in production. The one that goes from dev to production is built once, after the merge.
+- **Its Argo CD project only reaches `pr-*` namespaces**, never integration, staging or production.
+- **Its image is only for trying things out**: unsigned, so Kyverno refuses it in production. The one that goes from integration to production is built once, after the merge.
 - **A PR from a fork does not get one**: CI does not publish an image for unknown code.
 
 ## Showing it to someone

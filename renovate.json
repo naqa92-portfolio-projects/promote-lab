@@ -179,7 +179,7 @@
         "chart/templates/smoke.yaml"
       ],
       "prBodyNotes": [
-        "Lancer `./scripts/render.sh dev` et commiter `deploy/dev`, faute de quoi le contrôle `check` échoue."
+        "Lancer `./scripts/render.sh integration` et commiter `deploy/integration`, faute de quoi le contrôle `check` échoue."
       ]
     },
     {

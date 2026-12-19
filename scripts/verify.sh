@@ -15,7 +15,7 @@ synced() { [ "$(kubectl -n argocd get application "$1" -o jsonpath='{.status.syn
 from_git() { git show "origin/main:releases/$1.yaml" | yq .digest; }
 running() { kubectl -n "$1" get pods -l app=app -o json | jq -r '[.items[].spec.containers[0].image | split("@")[1]] | unique | join(" ")'; }
 same_as_git() { [ "$(running "$1")" = "$(from_git "$1")" ]; }
-same_everywhere() { [ "$(running dev)" = "$(running staging)" ] && [ "$(running staging)" = "$(running prod)" ]; }
+same_everywhere() { [ "$(running integration)" = "$(running staging)" ] && [ "$(running staging)" = "$(running prod)" ]; }
 refused() { try_pod prod "$1" | grep -q "$2"; }
 accepted() { try_pod prod "$1" | grep -q 'created (server dry run)'; }
 previews_confined() { kubectl -n argocd get appproject previews -o json | jq -e '[.spec.destinations[].namespace] == ["pr-*"]'; }
@@ -32,7 +32,7 @@ main_protected() { main_rules | jq -e '[.[].type] | contains(["pull_request", "r
 prod_approved() { main_rules | jq -e 'any(.[]; .parameters.require_code_owner_review == true)'; }
 guarded() { kubectl get validatingadmissionpolicybinding kyverno-required -o json | jq -e '.spec | .validationActions == ["Deny"] and .paramRef.parameterNotFoundAction == "Deny"'; }
 
-for env in dev staging prod; do
+for env in integration staging prod; do
   check "$env : Synced et Healthy" synced "$env"
   check "$env : le digest en marche est celui de Git" same_as_git "$env"
 done

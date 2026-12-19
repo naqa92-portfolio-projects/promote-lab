@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # check-render.sh [base] : refuse un deploy/ écrit à la main.
-# dev suit toujours le chart. staging et prod gardent leur rendu jusqu'à leur prochaine promotion,
+# L'intégration suit toujours le chart. staging et prod gardent leur rendu jusqu'à leur prochaine promotion,
 # donc ils ne sont comparés que si le changement les touche.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 base=${1:-origin/main}
 status=0
-for env in dev staging prod; do
+for env in integration staging prod; do
   [ -f "releases/$env.yaml" ] || continue
-  if [ "$env" != dev ] && git diff --quiet "$base" -- "deploy/$env" "releases/$env.yaml" "chart/values-$env.yaml"; then
+  if [ "$env" != integration ] && git diff --quiet "$base" -- "deploy/$env" "releases/$env.yaml" "chart/values-$env.yaml"; then
     echo "$env : inchangé"
     continue
   fi

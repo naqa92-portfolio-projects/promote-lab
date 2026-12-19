@@ -9,10 +9,10 @@ devbox run -- task status
 ```
 
 ```text
-ENV       VERSION  DIGEST                PAGE
-dev       v3       sha256:00d9d7bae5ac   http://dev.localtest.me:8088
-staging   v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
-prod      v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
+ENV          VERSION  DIGEST                PAGE
+integration  v3       sha256:00d9d7bae5ac   http://integration.localtest.me:8088
+staging      v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
+prod         v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
 ```
 
 Three environments, a single digest: it is the same image, byte for byte.
@@ -25,12 +25,12 @@ devbox run -- task release
 
 ```text
    6s  build lancé
- 238s  v5 servie en dev
+ 238s  v5 servie en intégration
  359s  v5 servie en staging
  408s  PR de prod ouverte
 ```
 
-Nobody steps in: CI builds the image and proposes it for dev, then each passing test moves the version forward. Dev and staging go through a PR that GitHub merges as soon as CI accepts it.
+Nobody steps in: CI builds the image and proposes it for integration, then each passing test moves the version forward. Integration and staging go through a PR that GitHub merges as soon as CI accepts it.
 
 The chain stops at a PR. It changes the version and its digest, nothing else:
 
@@ -63,7 +63,7 @@ The announced split is the one users really see. At the end, v5 becomes the stab
 devbox run -- task demo:broken
 ```
 
-The same image, with a production configuration that makes 30% of pages fail. Neither dev nor staging uses that configuration: their tests stay green.
+The same image, with a production configuration that makes 30% of pages fail. Neither integration nor staging uses that configuration: their tests stay green.
 
 ```text
   52s  PR 20 fusionnée
@@ -100,7 +100,7 @@ devbox run -- task demo:untested
 ```text
 Signature de la CI sur l'image jamais testée :
   valide
-En dev :
+En intégration :
   pod/try created (server dry run)
 En prod :
   refusée : image jamais testée en staging

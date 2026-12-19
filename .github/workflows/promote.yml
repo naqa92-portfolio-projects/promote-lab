@@ -1,4 +1,4 @@
-# Le cluster pose « dev/smoke » ou « staging/smoke » sur un commit ; chaque succès pousse la version
+# Le cluster pose « integration/smoke » ou « staging/smoke » sur un commit ; chaque succès pousse la version
 # dans une branche promote/<env>, qui devient une PR. Personne n'écrit sur main, ces jobs compris.
 name: promote
 run-name: ${{ github.event.context || github.ref_name }}${{ github.event.state && format(' · {0}', github.event.state) }}
@@ -12,7 +12,7 @@ permissions: {}
 
 jobs:
   staging:
-    if: github.event.context == 'dev/smoke' && github.event.state == 'success' && github.event.sender.login == 'naqa92'
+    if: github.event.context == 'integration/smoke' && github.event.state == 'success' && github.event.sender.login == 'naqa92'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency: promote-staging
@@ -34,7 +34,7 @@ jobs:
         env:
           TESTED: ${{ github.event.sha }}
         run: |
-          devbox run -q -- ./scripts/promote.sh dev staging "$TESTED"
+          devbox run -q -- ./scripts/promote.sh integration staging "$TESTED"
           git add releases deploy
           git diff --cached --quiet && exit 0
           version="$(devbox run -q -- yq .version releases/staging.yaml)"
@@ -116,10 +116,10 @@ jobs:
     timeout-minutes: 5
     concurrency: ${{ github.ref }}
     permissions:
-      contents: write # fusion automatique de dev et staging
+      contents: write # fusion automatique de l'intégration et de staging
       pull-requests: write
     steps:
-      - name: Open the pull request, merge dev and staging once checked
+      - name: Open the pull request, merge integration and staging once checked
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
