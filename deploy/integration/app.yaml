@@ -38,7 +38,7 @@ spec:
           image: ghcr.io/naqa92-portfolio-projects/promote-lab-app@sha256:f70cf57d8542612f2de177b3d4bbaf3d3f7bff2ad9cad8697abe81b813791f69
           env:
             - name: ENVIRONMENT
-              value: dev
+              value: integration
             - name: IMAGE_DIGEST
               value: sha256:f70cf57d8542612f2de177b3d4bbaf3d3f7bff2ad9cad8697abe81b813791f69
             - name: FAILURE_RATE
@@ -69,7 +69,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: smoke-73060ddf
+  name: smoke-1e3f21d7
   annotations:
     argocd.argoproj.io/hook: PostSync
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
@@ -175,7 +175,7 @@ spec:
               
           env:
             - name: ENVIRONMENT
-              value: dev
+              value: integration
             - name: VERSION
               value: v5
             - name: DIGEST
@@ -202,7 +202,7 @@ spec:
   parentRefs:
     - name: traefik-gateway
       namespace: traefik
-  hostnames: [dev.localtest.me]
+  hostnames: [integration.localtest.me]
   rules:
     - backendRefs:
         - name: app

@@ -3,7 +3,7 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: smoke
-  namespace: dev
+  namespace: integration
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -19,7 +19,7 @@ metadata:
 rules:
   - apiGroups: [argoproj.io]
     resources: [applications]
-    resourceNames: [dev, staging]
+    resourceNames: [integration, staging]
     verbs: [get]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -34,7 +34,7 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: smoke
-    namespace: dev
+    namespace: integration
   - kind: ServiceAccount
     name: smoke
     namespace: staging

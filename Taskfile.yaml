@@ -64,7 +64,7 @@ tasks:
       - helm upgrade --install {{.NAME}} {{.CHART}} --repo {{.REPO}} --version {{.VERSION}} --namespace {{.NS}} --create-namespace -f helm/{{.VALUES}}.yaml --wait --timeout 5m > /dev/null
 
   environments:
-    desc: Policy de prod, droits du smoke test, dev, staging et prod lus depuis Git, trafic simulé
+    desc: Policy de prod, droits du smoke test, intégration, staging et prod lus depuis Git, trafic simulé
     cmds:
       - kubectl apply -f k8s/smoke-rbac.yaml -f k8s/ui.yaml
       # Le webhook de Kyverno refuse encore les connexions quelques instants après que son pod est prêt.
@@ -85,11 +85,11 @@ tasks:
           echo "Pas de GITHUB_STATUS_TOKEN : les environnements tournent, la promotion automatique et les previews sont coupées."
           exit 0
         fi
-        for target in dev/github-status staging/github-status argocd/github-previews; do
+        for target in integration/github-status staging/github-status argocd/github-previews; do
           printf %s "$GITHUB_STATUS_TOKEN" | kubectl -n "${target%/*}" create secret generic "${target#*/}" --from-file=token=/dev/stdin --dry-run=client -o yaml | kubectl apply -f - > /dev/null
         done
         kubectl apply -f argocd/previews.yaml > /dev/null
-        echo "Jeton donné à dev, staging et aux previews."
+        echo "Jeton donné à l'intégration, staging et aux previews."
 
   status:
     desc: Version déployée dans chaque environnement

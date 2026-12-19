@@ -1,6 +1,6 @@
 # promote-lab
 
-Une image de conteneur est construite une seule fois, puis passe de dev à staging et à la prod sans jamais être reconstruite. Git dit ce qui tourne où, chaque environnement prouve que la version marche avant de la laisser avancer, et la prod refuse toute image qui n'est pas passée par staging.
+Le développement se fait sur le poste et dans une preview par PR. Après la fusion, une image de conteneur est construite une seule fois, puis passe de l'intégration à staging et à la prod sans jamais être reconstruite. Git dit ce qui tourne où, chaque environnement prouve que la version marche avant de la laisser avancer, et la prod refuse toute image qui n'est pas passée par staging.
 
 ![La PR de prod : une version et un digest changent, rien d'autre](img/pr-prod.png)
 
@@ -37,13 +37,13 @@ Prérequis : Linux ou WSL2, Docker et [devbox](https://www.jetify.com/devbox), q
 ```bash
 git clone https://github.com/naqa92-portfolio-projects/promote-lab.git
 cd promote-lab
-devbox run -- task up       # cluster kind, plateforme, dev, staging et prod
+devbox run -- task up       # cluster kind, plateforme, intégration, staging et prod
 devbox run -- task verify   # vérifie de bout en bout ce que cette documentation affirme
 ```
 
 | Adresse | Contenu |
 |---|---|
-| <http://dev.localtest.me:8088>, [staging](http://staging.localtest.me:8088), [prod](http://prod.localtest.me:8088) | l'application dans chaque environnement |
+| <http://integration.localtest.me:8088>, [staging](http://staging.localtest.me:8088), [prod](http://prod.localtest.me:8088) | l'application dans chaque environnement |
 | <http://argocd.localtest.me:8088> | Argo CD, en lecture seule |
 | <http://rollouts.localtest.me:8088/rollouts/prod> | Argo Rollouts, pendant un canary |
 

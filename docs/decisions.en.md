@@ -10,7 +10,7 @@ Rebuilding for each environment gives three different images: a dependency may h
 
 ## One repository for the application, one for deployment
 
-The application's CI can do only one thing elsewhere: propose a version for dev. The second repository's history reads like a release log, with no code commits in between, and a configuration change does not rebuild the image.
+The application's CI can do only one thing elsewhere: propose a version for integration. The second repository's history reads like a release log, with no code commits in between, and a configuration change does not rebuild the image.
 
 **What it costs**: a change that touches both code and its configuration takes two PRs.
 
@@ -18,7 +18,7 @@ The application's CI can do only one thing elsewhere: propose a version for dev.
 
 One branch per environment means merging, with its conflicts and omissions. With one folder per environment on `main`, comparing staging and production means comparing two files.
 
-Permissions follow the folders: `CODEOWNERS` lets a new version move on its own in dev and staging, and requires an approval for everything else.
+Permissions follow the folders: `CODEOWNERS` lets a new version move on its own in integration and staging, and requires an approval for everything else.
 
 **What it costs**: the same YAML exists three times, once per environment. It is generated, never copied by hand.
 
@@ -49,9 +49,15 @@ The simplest way would be to exempt deploy keys from the `main` rule. One stolen
 
 **What it costs**: three PRs per version, and about thirty seconds per environment.
 
-## Dev and staging on their own, production by a person
+## Integration rather than dev
 
-Dev and staging move as soon as the test passes: waiting for an approval would teach nothing. Production requires an approval, because when to release is a decision, not a test result.
+Development happens before the merge, on the laptop and in the PR's preview. The first shared environment has a different role, and its name says so: checking `main` once every change is in, with the image that will reach production. A preview shows neither: it tests a single PR, with an image of its own.
+
+**What it costs**: four more minutes per version. A single team with good previews can do without it and give that role to staging; the environment pays off when staging has to stay stable for acceptance testing or for other teams.
+
+## Integration and staging on their own, production by a person
+
+Integration and staging move as soon as the test passes: waiting for an approval would teach nothing. Production requires an approval, because when to release is a decision, not a test result.
 
 **What it costs**: production falls behind if nobody merges. With good test coverage and a proven canary, this step can go.
 

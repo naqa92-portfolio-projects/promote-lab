@@ -7,7 +7,7 @@ spec:
   sourceRepos: [https://github.com/naqa92-portfolio-projects/promote-lab.git]
   destinations:
     - server: https://kubernetes.default.svc
-      namespace: dev
+      namespace: integration
     - server: https://kubernetes.default.svc
       namespace: staging
     - server: https://kubernetes.default.svc
@@ -41,7 +41,7 @@ spec:
   generators:
     - list:
         elements:
-          - env: dev
+          - env: integration
           - env: staging
           - env: prod
   template:

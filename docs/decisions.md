@@ -10,7 +10,7 @@ Reconstruire pour chaque environnement donne trois images différentes : une dé
 
 ## Un dépôt pour l'application, un pour le déploiement
 
-La CI de l'application ne peut faire qu'une chose ailleurs : proposer une version en dev. L'historique du second dépôt se lit comme un journal des mises en production, sans commits de code au milieu, et un changement de configuration ne reconstruit pas l'image.
+La CI de l'application ne peut faire qu'une chose ailleurs : proposer une version en intégration. L'historique du second dépôt se lit comme un journal des mises en production, sans commits de code au milieu, et un changement de configuration ne reconstruit pas l'image.
 
 **Ce que ça coûte** : une évolution qui touche le code et sa configuration demande deux PR.
 
@@ -18,7 +18,7 @@ La CI de l'application ne peut faire qu'une chose ailleurs : proposer une versio
 
 Une branche par environnement oblige à fusionner, avec ses conflits et ses oublis. Avec un dossier par environnement sur `main`, comparer staging et la prod revient à comparer deux fichiers.
 
-Les droits suivent les dossiers : `CODEOWNERS` laisse une nouvelle version avancer seule en dev et en staging, et exige une approbation pour tout le reste.
+Les droits suivent les dossiers : `CODEOWNERS` laisse une nouvelle version avancer seule en intégration et en staging, et exige une approbation pour tout le reste.
 
 **Ce que ça coûte** : le même YAML existe en trois exemplaires, un par environnement. Il est généré, jamais recopié à la main.
 
@@ -49,9 +49,15 @@ Le plus simple serait d'exempter les deploy keys de la règle de `main`. Une cl�
 
 **Ce que ça coûte** : trois PR par version, et une trentaine de secondes par environnement.
 
-## Dev et staging seuls, la prod par une personne
+## Integration plutôt que dev
 
-Dev et staging avancent dès que le test passe : attendre une validation n'y apprendrait rien. La prod demande une approbation, parce que le moment d'une mise en production est une décision, pas un résultat de test.
+Le développement se fait avant la fusion, sur le poste et dans la preview de la PR. Le premier environnement partagé a un autre rôle, son nom le dit : vérifier `main` une fois tous les changements réunis, avec l'image qui ira en prod. Une preview ne montre ni l'un ni l'autre : elle teste une PR seule, avec une image à part.
+
+**Ce que ça coûte** : quatre minutes de plus par version. Une équipe seule, avec de bonnes previews, peut s'en passer et laisser ce rôle à staging ; l'environnement devient utile quand staging doit rester stable pour une recette ou pour d'autres équipes.
+
+## L'intégration et staging seuls, la prod par une personne
+
+L'intégration et staging avancent dès que le test passe : attendre une validation n'y apprendrait rien. La prod demande une approbation, parce que le moment d'une mise en production est une décision, pas un résultat de test.
 
 **Ce que ça coûte** : la prod prend du retard si personne ne fusionne. Avec une bonne couverture de tests et un canary éprouvé, cette étape peut disparaître.
 
