@@ -18,11 +18,15 @@ same_as_git() { [ "$(running "$1")" = "$(from_git "$1")" ]; }
 same_everywhere() { [ "$(running dev)" = "$(running staging)" ] && [ "$(running staging)" = "$(running prod)" ]; }
 refused() { try_pod prod "$1" | grep -q "$2"; }
 accepted() { try_pod prod "$1" | grep -q 'created (server dry run)'; }
-measured() {
+requests_seen() {
   kubectl get --raw "/api/v1/namespaces/metrics/services/vm-victoria-metrics-single-server:8428/proxy/api/v1/query?query=$(jq -rn '"sum(rate(traefik_service_requests_total{service=~\".*-prod-app-.*\"}[30s]))" | @uri')" |
     jq -e '(.data.result[0].value[1] | tonumber) > 1'
 }
-main_protected() { gh api "repos/$REPO/rules/branches/main" --jq '[.[].type] | contains(["pull_request", "required_status_checks", "non_fast_forward"])' | grep -qx true; }
+measured() { # Juste après task up, la première mesure prend quelques dizaines de secondes.
+  for _ in $(seq 1 20); do requests_seen && return; sleep 3; done
+  return 1
+}
+main_protected() { curl -fsS "https://api.github.com/repos/$REPO/rules/branches/main" | jq -e '[.[].type] | contains(["pull_request", "required_status_checks", "non_fast_forward"])'; }
 
 for env in dev staging prod; do
   check "$env : Synced et Healthy" synced "$env"
