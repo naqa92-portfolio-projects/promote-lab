@@ -29,7 +29,11 @@ flowchart LR
   N --> U["pr-4.localtest.me"]
 ```
 
-@@TEMPS@@
+| Geste | Résultat | Temps mesuré |
+|---|---|---|
+| Ouvrir une PR avec le label | la preview répond | 1 min 54, dont 1 min 45 de CI |
+| Pousser un commit | la preview passe au nouveau commit, l'ancien répond jusque-là | 2 min 30 |
+| Retirer le label ou fermer la PR | tout est supprimé, namespace compris | 70 s |
 
 La page affiche le commit de la PR, et sa couleur change avec lui :
 

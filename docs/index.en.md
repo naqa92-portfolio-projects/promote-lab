@@ -21,6 +21,7 @@ Why each component was chosen, and what it costs: [Decisions](decisions.md).
 | Measurement | Result | How to repeat it |
 |---|---|---|
 | From build start to the production PR, hands off | 6 min 48 s | `task release` |
+| From opening a PR to its preview | 1 min 54 s | `preview` label |
 | Healthy version, from merge to 100% of traffic | 78 s, 720 requests, no error | `task demo:canary` |
 | Failing version, from merge to automatic withdrawal | 37 s, 21 failed requests out of 280 | `task demo:broken` |
 | Back to the previous version, after the merge | 11 s | `task demo:rollback` |

@@ -21,6 +21,7 @@ Le choix de chaque brique, et ce qu'il coûte : [Décisions](decisions.md).
 | Mesure | Résultat | Comment la refaire |
 |---|---|---|
 | Du lancement du build à la PR de prod, sans intervention | 6 min 48 | `task release` |
+| De l'ouverture d'une PR à sa preview | 1 min 54 | label `preview` |
 | Version saine, de la fusion à 100 % du trafic | 78 s, 720 requêtes, aucune erreur | `task demo:canary` |
 | Version qui échoue, de la fusion au retrait automatique | 37 s, 21 requêtes en erreur sur 280 | `task demo:broken` |
 | Retour à la version précédente, après la fusion | 11 s | `task demo:rollback` |
