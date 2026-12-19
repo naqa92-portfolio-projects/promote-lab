@@ -9,6 +9,7 @@ nav:
   - Accueil: index.md
   - Architecture: architecture.md
   - Démo: demo.md
+  - Avant la fusion: development.md
   - Exploitation: operations.md
   - Décisions: decisions.md
   - Roadmap: roadmap.md
@@ -59,6 +60,7 @@ plugins:
           nav_translations:
             Accueil: Home
             Démo: Demo
+            Avant la fusion: Before the merge
             Exploitation: Operations
             Décisions: Decisions
 

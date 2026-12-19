@@ -18,6 +18,7 @@ same_as_git() { [ "$(running "$1")" = "$(from_git "$1")" ]; }
 same_everywhere() { [ "$(running dev)" = "$(running staging)" ] && [ "$(running staging)" = "$(running prod)" ]; }
 refused() { try_pod prod "$1" | grep -q "$2"; }
 accepted() { try_pod prod "$1" | grep -q 'created (server dry run)'; }
+previews_confined() { kubectl -n argocd get appproject previews -o json | jq -e '[.spec.destinations[].namespace] == ["pr-*"]'; }
 requests_seen() {
   kubectl get --raw "/api/v1/namespaces/metrics/services/vm-victoria-metrics-single-server:8428/proxy/api/v1/query?query=$(jq -rn '"sum(rate(traefik_service_requests_total{service=~\".*-prod-app-.*\"}[30s]))" | @uri')" |
     jq -e '(.data.result[0].value[1] | tonumber) > 1'
@@ -41,6 +42,7 @@ check "prod refuse une image signée mais jamais testée en staging" refused "$I
 check "prod refuse une image que la CI n'a pas signée" refused python:3.15-alpine "non signée par la CI"
 check "prod se ferme si Kyverno est arrêté" guarded
 check "les requêtes de la prod sont mesurées" measured
+check "les previews n'atteignent que les namespaces pr-*" previews_confined
 check "deploy/ vient du chart" ./scripts/check-render.sh origin/main
 check "main n'accepte que des PR contrôlées" main_protected
 check "un changement de prod demande une approbation" prod_approved

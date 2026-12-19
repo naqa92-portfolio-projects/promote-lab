@@ -26,6 +26,8 @@ Les droits suivent les dossiers : `CODEOWNERS` laisse une nouvelle version avanc
 
 Argo CD sait rendre un chart Helm lui-même. Le lab le rend avant, dans la promotion, et commite le résultat : la PR de prod montre exactement ce qui va changer dans le cluster, et une mise à jour de Helm ne modifie rien en silence.
 
+Les environnements de PR font exception : Argo CD rend leur chart lui-même, parce que leur YAML disparaît avec eux et que personne ne le relirait.
+
 **Ce que ça coûte** : des fichiers générés dans le dépôt, et un contrôle de CI pour que personne ne les édite à la main.
 
 ## Un statut de commit pour avancer
@@ -76,6 +78,23 @@ Le partage passe par Gateway API, le standard de Kubernetes, et non par les ress
 L'analyse du canary a besoin d'une base de métriques, pas d'une plateforme d'observabilité. Un seul serveur suffit, et répond au même langage de requête que Prometheus.
 
 **Ce que ça coûte** : un pod. Les tableaux de bord et les alertes sont le sujet d'[observability-lab](https://naqa92-portfolio-projects.github.io/observability-lab/).
+
+## Développer sans Kubernetes
+
+Un cluster sur le poste de chaque développeur coûte de la mémoire et du temps, pour des questions qui se posent rarement en écrivant du code. Docker Compose lance la même image, avec le code monté dedans. Ce qui dépend de Kubernetes se voit dans la preview.
+
+**Ce que ça coûte** : un second fichier qui décrit l'application. Quand il y a trop de services pour tenir sur un poste, Tilt ou mirrord prennent le relais.
+
+## Une preview à la demande
+
+Un environnement par PR permet d'essayer un changement avant de le fusionner. Il n'est créé que si la PR porte un label, car la plupart des PR se relisent sans. C'est le cluster qui va lire la liste des PR : la CI n'a toujours aucun accès au cluster.
+
+| Alternative | Pourquoi pas ici |
+|---|---|
+| La CI lance `helm install` | plus direct quand elle peut joindre le cluster, ce qui n'est pas le cas ici |
+| Un vCluster par PR | utile quand la PR change des ressources communes au cluster, comme une CRD |
+
+**Ce que ça coûte** : une image par commit dans le registre, et une lecture de GitHub toutes les 30 secondes. Un webhook la remplace quand GitHub peut joindre Argo CD.
 
 ## Trois namespaces, un cluster
 

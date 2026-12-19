@@ -13,6 +13,22 @@ spec:
     - server: https://kubernetes.default.svc
       namespace: prod
 ---
+# Les previews exécutent du code non relu : leur projet n'atteint que les namespaces pr-*.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: previews
+  namespace: argocd
+spec:
+  sourceRepos: [https://github.com/naqa92-portfolio-projects/promote-lab.git]
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: pr-*
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+      name: pr-*
+---
 # Un environnement = un dossier de YAML déjà rendu. Argo CD n'exécute ni Helm ni script.
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet

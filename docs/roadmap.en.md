@@ -2,12 +2,10 @@
 
 What the lab leaves out to stay readable, and what would justify adding it. The reasoning is in [Decisions](decisions.md).
 
-## Next steps
+## Next step
 
 | Topic | What it will show |
 |---|---|
-| One environment per pull request | trying a version before merging it |
-| Local development loop | from code to PR without Kubernetes |
 | Database and migrations | changing a schema while two versions run |
 
 ## Components left out

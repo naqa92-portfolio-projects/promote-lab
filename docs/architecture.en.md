@@ -24,7 +24,7 @@ Each step is a PR in `promote-lab`: dev and staging merge on their own once CI p
 |---|---|
 | `chart/` | the application template and the settings of each environment |
 | `releases/<env>.yaml` | the version and its digest, written by the promotion |
-| `deploy/<env>/app.yaml` | the final YAML, the only folder Argo CD reads |
+| `deploy/<env>/app.yaml` | the final YAML, the only folder Argo CD reads for these three environments |
 
 Promoting means copying `releases/<env>.yaml` to the next environment and rendering again. A chart change takes the same path: dev applies it at once, staging and production at their next promotion. CI rejects a `deploy/` that does not match the render.
 
@@ -37,6 +37,8 @@ Promoting means copying `releases/<env>.yaml` to the next environment and render
 5. **Production**: a person approves and merges. Kyverno checks the signature and the attestation, then the canary starts.
 
 If dev changed between the test and the promotion, nothing moves: the newer commit has its own test.
+
+Before all that, an application PR can get its own environment: see [Before the merge](development.md).
 
 ## The canary
 
@@ -56,7 +58,7 @@ Above 5% errors, or with no measurement, all traffic returns to the old version.
 | Application CI | deploy key on `promote-lab`, no access to `main` | proposing the dev version |
 | `promote.yml` | deploy key with no access to `main`, workflow token | opening the PRs, merging dev and staging, signing the attestation |
 | Test in the cluster | token limited to commit statuses | saying that an environment works |
-| Argo CD | none, the repository is public | reading Git |
+| Argo CD | none for Git, the repository is public; the same token for the list of PRs | deploying, opening and closing previews |
 | People | checked and approved PRs, no push to `main` | releasing to production, changing configuration |
 
 No workflow has access to the cluster: the cluster reads Git and calls GitHub.

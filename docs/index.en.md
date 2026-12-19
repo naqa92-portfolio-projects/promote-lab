@@ -7,6 +7,7 @@ A container image is built once, then moves from dev to staging to production wi
 ## What the lab shows
 
 - **A single image**: all three environments show the same digest. Only their configuration differs.
+- **A trial before the merge**: on your machine without Kubernetes, then in an [environment created by the PR](development.md).
 - **Promotion without cluster access**: a test runs in the cluster and puts its result on the commit. That status triggers the next step.
 - **Proof, not a promise**: passing staging is signed, and Kyverno requires it at the door of production.
 - **Nobody above the rules**: no key and no robot writes to `main`, and production requires an approval.
@@ -20,11 +21,12 @@ Why each component was chosen, and what it costs: [Decisions](decisions.md).
 | Measurement | Result | How to repeat it |
 |---|---|---|
 | From build start to the production PR, hands off | 6 min 48 s | `task release` |
+| From opening a PR to its preview | 1 min 54 s | `preview` label |
 | Healthy version, from merge to 100% of traffic | 78 s, 720 requests, no error | `task demo:canary` |
 | Failing version, from merge to automatic withdrawal | 37 s, 21 failed requests out of 280 | `task demo:broken` |
 | Back to the previous version, after the merge | 11 s | `task demo:rollback` |
 | Full installation, cluster included | 2 min 15 s to 2 min 40 s | `task up` |
-| Claims in this documentation checked by one command | 15 out of 15 | `task verify` |
+| Claims in this documentation checked by one command | 16 out of 16 | `task verify` |
 
 Measured on 19 December 2026 on a laptop, with a kind cluster and GitHub's free runners.
 
@@ -54,6 +56,7 @@ devbox run -- task verify   # checks end to end what this documentation claims
 | `task demo:rollback` | reverts the last production change |
 | `task demo:untested` | an image never tested in staging is rejected in production |
 | `task demo:no-kyverno` | without Kyverno, production closes instead of opening |
+| `task preview:share PR=<n>` | gives a PR's preview a temporary public address |
 | `task down` | deletes the cluster |
 
-`task up`, `status`, `verify`, `demo:untested` and `demo:no-kyverno` work for everyone. `release`, `demo:canary`, `demo:broken` and `demo:rollback` write to the repositories, so they need write access: the [Demo](demo.md) shows what they produce.
+`task up`, `status`, `verify`, `demo:untested`, `demo:no-kyverno` and `preview:share` work for everyone. `release`, `demo:canary`, `demo:broken` and `demo:rollback` write to the repositories, so they need write access: the [Demo](demo.md) shows what they produce.

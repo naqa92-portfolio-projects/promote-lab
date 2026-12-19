@@ -26,7 +26,8 @@ This requires two habits:
 | Symptom | Where to look |
 |---|---|
 | Red `dev/smoke` or `staging/smoke` status on the commit | `kubectl -n dev logs -l job-name --tail=20` |
-| Nothing moves, no status | the `GITHUB_STATUS_TOKEN` token is missing or expired: `task token` |
+| Nothing moves, no status, no preview | the `GITHUB_STATUS_TOKEN` token is missing or expired: `task token` |
+| The preview does not answer | `kubectl -n pr-<n> get pods`: `ImagePullBackOff` until the PR's CI has published the image |
 | The production PR does not open | the Actions tab, `promote` workflow |
 | The canary is aborted | `kubectl -n prod describe analysisrun`: it holds the measured value |
 | No new pod in production | `kubectl -n prod get events`: Kyverno's message says what is missing |
