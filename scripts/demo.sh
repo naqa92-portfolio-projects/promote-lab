@@ -58,7 +58,7 @@ case "$1" in
     find_run() { number=$(gh run list -R "$APP_REPO" -w ci.yml -e workflow_dispatch --json number,createdAt --jq "[.[] | select(.createdAt >= \"$since\")][0].number // empty"); [ -n "$number" ]; }
     wait_for 60 "build lancé" find_run
     version=v$number
-    wait_for 400 "$version servie en staging" serves staging "$version"
+    wait_for 400 "$version reçoit ses premières requêtes en staging" serves staging "$version"
     wait_for 300 "PR de prod ouverte" prod_pr "$version"
     gh pr view promote/prod -R "$REPO" --json url --jq .url
     ;;
