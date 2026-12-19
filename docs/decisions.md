@@ -43,7 +43,7 @@ Le test tourne dans le cluster, là où l'application est joignable, et pose son
 
 ## Des PR, même pour les robots
 
-Le plus simple serait d'exempter les deploy keys de la règle de `main`. Une clé volée suffirait alors pour écrire en prod. Ici personne n'est exempté : la CI pousse une branche, GitHub en fait une PR et la fusionne quand le contrôle passe.
+Le plus simple serait d'exempter les deploy keys de la règle de `main`. Une clé volée suffirait alors pour écrire en prod. Ici personne n'est exempté : la CI pousse une branche, GitHub en fait une PR et la fusionne quand le contrôle passe. L'administrateur, seul mainteneur ici, peut fusionner sa propre PR sans seconde approbation, jamais sans le contrôle.
 
 **Ce que ça coûte** : trois PR par version, et une trentaine de secondes par environnement.
 

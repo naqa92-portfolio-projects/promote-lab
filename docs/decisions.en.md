@@ -43,7 +43,7 @@ The test runs in the cluster, where the application is reachable, and puts its r
 
 ## PRs, even for robots
 
-The simplest way would be to exempt deploy keys from the `main` rule. One stolen key would then be enough to write to production. Here nobody is exempt: CI pushes a branch, GitHub turns it into a PR and merges it when the check passes.
+The simplest way would be to exempt deploy keys from the `main` rule. One stolen key would then be enough to write to production. Here nobody is exempt: CI pushes a branch, GitHub turns it into a PR and merges it when the check passes. The administrator, the only maintainer here, can merge their own PR without a second approval, never without the check.
 
 **What it costs**: three PRs per version, and about thirty seconds per environment.
 
