@@ -1,0 +1,65 @@
+---
+# Source: migrations/templates/migrations.yaml
+# Un nom par contenu : Atlas voit une nouvelle ressource, et Argo CD attend qu'il l'ait traitée.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: migrations-1485b210
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+data:
+  20261219000000_notes.sql: |
+    CREATE TABLE notes (
+      id   bigserial PRIMARY KEY,
+      text text NOT NULL
+    );
+  
+    INSERT INTO notes (text) VALUES ('Première note, écrite par la migration');
+  atlas.sum: |
+    h1:4UPk8XJRNwAv+NAN0RupCRYMzhAaYEvN6PgA3DxBLcU=
+    20261219000000_notes.sql h1:cOQajxRtzLm4ZfVHaEtTfCDQCmIpnspibtJxJwEysR4=
+
+---
+# Source: migrations/templates/migrations.yaml
+# Entre la base (-2) et l'application (0) : si une migration échoue, l'ancienne version reste en place.
+apiVersion: db.atlasgo.io/v1alpha1
+kind: AtlasMigration
+metadata:
+  name: app
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  urlFrom:
+    secretKeyRef:
+      name: db-app
+      key: fqdn-uri
+  dir:
+    configMapRef:
+      name: migrations-1485b210
+  # La base de travail d'Atlas, vide et jetable. Son image par défaut, postgres:latest, n'est ni
+  # épinglée ni signée : la prod la refuse. Atlas remplace localhost par l'adresse du pod.
+  devURL: postgres://postgres@localhost:5432/postgres?sslmode=disable
+  devDB:
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie@sha256:bd26815770c863bc4b93365fa90a978b7c82003e4795bd371250cecc5de6637b
+          command: [sh, -ec]
+          args:
+            - |
+              initdb --pgdata=/tmp/data --username=postgres --auth=trust
+              echo 'host all all all trust' >> /tmp/data/pg_hba.conf
+              exec postgres -D /tmp/data -c listen_addresses='*' -c unix_socket_directories=/tmp
+          readinessProbe:
+            exec:
+              command: [pg_isready, --host=localhost]
+            periodSeconds: 1
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
