@@ -451,6 +451,33 @@
   
   
     <li class="md-nav__item">
+      <a href="development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Avant la fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="operations/" class="md-nav__link">
         
   
@@ -610,6 +637,7 @@
 <h2 id="ce-que-le-lab-montre">Ce que le lab montre<a class="headerlink" href="#ce-que-le-lab-montre" title="Permanent link">#</a></h2>
 <ul>
 <li><strong>Une seule image</strong> : les trois environnements affichent le même digest. Seule leur configuration diffère.</li>
+<li><strong>Un essai avant la fusion</strong> : sur le poste sans Kubernetes, puis dans un <a href="development/">environnement créé par la PR</a>.</li>
 <li><strong>Une promotion sans accès au cluster</strong> : un test tourne dans le cluster et pose son résultat sur le commit. Ce statut déclenche l'étape suivante.</li>
 <li><strong>Une preuve, pas une promesse</strong> : le passage en staging est signé, et Kyverno l'exige à l'entrée de la prod.</li>
 <li><strong>Personne au-dessus des règles</strong> : ni clé ni robot n'écrit sur <code>main</code>, et la prod demande une approbation.</li>
@@ -633,6 +661,11 @@
 <td><code>task release</code></td>
 </tr>
 <tr>
+<td>De l'ouverture d'une PR à sa preview</td>
+<td>1 min 54</td>
+<td>label <code>preview</code></td>
+</tr>
+<tr>
 <td>Version saine, de la fusion à 100 % du trafic</td>
 <td>78 s, 720 requêtes, aucune erreur</td>
 <td><code>task demo:canary</code></td>
@@ -654,7 +687,7 @@
 </tr>
 <tr>
 <td>Affirmations de cette documentation vérifiées par une commande</td>
-<td>15 sur 15</td>
+<td>16 sur 16</td>
 <td><code>task verify</code></td>
 </tr>
 </tbody>
@@ -726,12 +759,16 @@ devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </sp
 <td>sans Kyverno, la prod se ferme au lieu de s'ouvrir</td>
 </tr>
 <tr>
+<td><code>task preview:share PR=&lt;n&gt;</code></td>
+<td>donne une adresse publique temporaire à la preview d'une PR</td>
+</tr>
+<tr>
 <td><code>task down</code></td>
 <td>supprime le cluster</td>
 </tr>
 </tbody>
 </table>
-<p><code>task up</code>, <code>status</code>, <code>verify</code>, <code>demo:untested</code> et <code>demo:no-kyverno</code> marchent pour tout le monde. <code>release</code>, <code>demo:canary</code>, <code>demo:broken</code> et <code>demo:rollback</code> écrivent dans les dépôts et demandent donc d'en avoir les droits : la <a href="demo/">Démo</a> montre ce qu'elles donnent.</p>
+<p><code>task up</code>, <code>status</code>, <code>verify</code>, <code>demo:untested</code>, <code>demo:no-kyverno</code> et <code>preview:share</code> marchent pour tout le monde. <code>release</code>, <code>demo:canary</code>, <code>demo:broken</code> et <code>demo:rollback</code> écrivent dans les dépôts et demandent donc d'en avoir les droits : la <a href="demo/">Démo</a> montre ce qu'elles donnent.</p>
 
 
 

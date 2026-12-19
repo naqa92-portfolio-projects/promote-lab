@@ -486,6 +486,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Before the merge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../operations/" class="md-nav__link">
         
   
@@ -721,7 +748,7 @@
 </tr>
 <tr>
 <td><code>deploy/&lt;env&gt;/app.yaml</code></td>
-<td>the final YAML, the only folder Argo CD reads</td>
+<td>the final YAML, the only folder Argo CD reads for these three environments</td>
 </tr>
 </tbody>
 </table>
@@ -735,6 +762,7 @@
 <li><strong>Production</strong>: a person approves and merges. Kyverno checks the signature and the attestation, then the canary starts.</li>
 </ol>
 <p>If dev changed between the test and the promotion, nothing moves: the newer commit has its own test.</p>
+<p>Before all that, an application PR can get its own environment: see <a href="../development/">Before the merge</a>.</p>
 <h2 id="the-canary">The canary<a class="headerlink" href="#the-canary" title="Permanent link">#</a></h2>
 <table>
 <thead>
@@ -790,8 +818,8 @@
 </tr>
 <tr>
 <td>Argo CD</td>
-<td>none, the repository is public</td>
-<td>reading Git</td>
+<td>none for Git, the repository is public; the same token for the list of PRs</td>
+<td>deploying, opening and closing previews</td>
 </tr>
 <tr>
 <td>People</td>

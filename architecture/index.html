@@ -486,6 +486,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Avant la fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../operations/" class="md-nav__link">
         
   
@@ -721,7 +748,7 @@
 </tr>
 <tr>
 <td><code>deploy/&lt;env&gt;/app.yaml</code></td>
-<td>le YAML final, seul dossier lu par Argo CD</td>
+<td>le YAML final, seul dossier lu par Argo CD pour ces trois environnements</td>
 </tr>
 </tbody>
 </table>
@@ -735,6 +762,7 @@
 <li><strong>Prod</strong> : une personne approuve et fusionne. Kyverno vérifie la signature et l'attestation, puis le canary commence.</li>
 </ol>
 <p>Si dev a changé entre le test et la promotion, rien n'avance : le commit plus récent a son propre test.</p>
+<p>Avant tout cela, une PR de l'application peut recevoir son propre environnement : voir <a href="../development/">Avant la fusion</a>.</p>
 <h2 id="le-canary">Le canary<a class="headerlink" href="#le-canary" title="Permanent link">#</a></h2>
 <table>
 <thead>
@@ -790,8 +818,8 @@
 </tr>
 <tr>
 <td>Argo CD</td>
-<td>aucun, le dépôt est public</td>
-<td>lire Git</td>
+<td>aucun pour Git, le dépôt est public ; le même jeton pour la liste des PR</td>
+<td>déployer, ouvrir et fermer les previews</td>
 </tr>
 <tr>
 <td>Personnes</td>

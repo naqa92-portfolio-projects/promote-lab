@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://naqa92-portfolio-projects.github.io/promote-lab/operations/">
       
       
-        <link rel="prev" href="../demo/">
+        <link rel="prev" href="../development/">
       
       
         <link rel="next" href="../decisions/">
@@ -370,6 +370,33 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Avant la fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -634,8 +661,12 @@
 <td><code>kubectl -n dev logs -l job-name --tail=20</code></td>
 </tr>
 <tr>
-<td>Rien n'avance, aucun statut</td>
+<td>Rien n'avance, aucun statut, aucune preview</td>
 <td>le jeton <code>GITHUB_STATUS_TOKEN</code> manque ou a expiré : <code>task token</code></td>
+</tr>
+<tr>
+<td>La preview ne répond pas</td>
+<td><code>kubectl -n pr-&lt;n&gt; get pods</code> : <code>ImagePullBackOff</code> tant que la CI de la PR n'a pas publié l'image</td>
 </tr>
 <tr>
 <td>La PR de prod ne s'ouvre pas</td>
@@ -690,7 +721,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Pied de page" >
         
           
-          <a href="../demo/" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Démo">
+          <a href="../development/" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Avant la fusion">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -700,7 +731,7 @@
                 Précédent
               </span>
               <div class="md-ellipsis">
-                Démo
+                Avant la fusion
               </div>
             </div>
           </a>
