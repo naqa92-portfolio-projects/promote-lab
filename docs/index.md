@@ -16,7 +16,7 @@ Le choix de chaque brique, et ce qu'il coûte : [Décisions](decisions.md).
 
 ## Lancer le lab
 
-Prérequis : Linux ou WSL2, Docker et [devbox](https://www.jetify.com/devbox), qui fournit les outils aux versions du dépôt. Compter environ 3 Go de mémoire.
+Prérequis : Linux ou WSL2, Docker et [devbox](https://www.jetify.com/devbox), qui fournit les outils aux versions du dépôt. Compter 5 Go de mémoire et trois minutes.
 
 ```bash
 git clone https://github.com/naqa92-portfolio-projects/promote-lab.git

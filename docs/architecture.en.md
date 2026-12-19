@@ -2,23 +2,14 @@
 
 ```mermaid
 flowchart LR
-  subgraph app["promote-lab-app"]
-    CI["CI: single build<br/>Grype scan · signature"]
-  end
-  CI -->|image| G[("GHCR")]
-  subgraph git["promote-lab"]
-    D["deploy/dev"] --> S["deploy/staging"] -->|PR| P["deploy/prod"]
-  end
-  CI -->|digest| D
-  subgraph kind["kind cluster"]
-    A["Argo CD"] --> dev --> T1["test"]
-    A --> staging --> T2["test"]
-    A --> K{"Kyverno"} --> prod["prod<br/>canary"]
-  end
-  git -->|read by| A
-  T1 -.->|status dev/smoke| S
-  T2 -.->|status staging/smoke| P
+  CI["<b>CI</b><br/>build, scan<br/>signature"] -->|digest| D["<b>dev</b><br/>test"]
+  D -->|"test passed"| S["<b>staging</b><br/>test"]
+  S -->|"test passed<br/>attestation"| PR{{"<b>PR</b><br/>merge"}}
+  PR --> K{{"<b>Kyverno</b><br/>admission"}}
+  K --> P["<b>prod</b><br/>canary"]
 ```
+
+Each step is a commit in `promote-lab`. Argo CD applies it, then the cluster answers with a status on that commit.
 
 ## Two repositories
 
@@ -29,11 +20,11 @@ flowchart LR
 
 ## What Git contains
 
-```text
-chart/                 the application template, and the settings of each environment
-releases/<env>.yaml    version and digest: two lines, written by the promotion
-deploy/<env>/app.yaml  the final YAML, rendered by scripts/render.sh; the only folder Argo CD reads
-```
+| Path | Content |
+|---|---|
+| `chart/` | the application template and the settings of each environment |
+| `releases/<env>.yaml` | the version and its digest, written by the promotion |
+| `deploy/<env>/app.yaml` | the final YAML, the only folder Argo CD reads |
 
 Promoting means copying `releases/<env>.yaml` to the next environment and rendering again. A chart change takes the same path: dev applies it at once, staging and production at their next promotion. CI rejects a `deploy/` that does not match the render.
 

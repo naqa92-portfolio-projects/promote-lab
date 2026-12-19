@@ -16,7 +16,7 @@ Why each component was chosen, and what it costs: [Decisions](decisions.md).
 
 ## Run the lab
 
-Prerequisites: Linux or WSL2, Docker and [devbox](https://www.jetify.com/devbox), which provides the tools at the versions pinned in the repository. Allow about 3 GB of memory.
+Prerequisites: Linux or WSL2, Docker and [devbox](https://www.jetify.com/devbox), which provides the tools at the versions pinned in the repository. Allow 5 GB of memory and three minutes.
 
 ```bash
 git clone https://github.com/naqa92-portfolio-projects/promote-lab.git
