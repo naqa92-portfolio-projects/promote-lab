@@ -1,0 +1,34 @@
+# Arrêté proprement, Kyverno retire ses webhooks et plus rien ne contrôlerait la prod.
+# L'API server refuse alors lui-même les pods, sans dépendre d'aucun contrôleur.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: kyverno-required
+spec:
+  failurePolicy: Fail
+  paramKind:
+    apiVersion: admissionregistration.k8s.io/v1
+    kind: ValidatingWebhookConfiguration
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: prod
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods, pods/ephemeralcontainers]
+  validations:
+    - expression: params.webhooks.exists(w, w.name.endsWith('tested-in-staging'))
+      message: Kyverno ne contrôle pas la prod, aucun pod n'entre
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: kyverno-required
+spec:
+  policyName: kyverno-required
+  validationActions: [Deny]
+  paramRef:
+    name: kyverno-resource-validating-webhook-cfg
+    parameterNotFoundAction: Deny

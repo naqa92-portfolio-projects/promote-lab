@@ -1,15 +1,18 @@
-# Le cluster pose « dev/smoke » ou « staging/smoke » sur un commit ; chaque succès fait avancer la version.
+# Le cluster pose « dev/smoke » ou « staging/smoke » sur un commit ; chaque succès pousse la version
+# dans une branche promote/<env>, qui devient une PR. Personne n'écrit sur main, ces jobs compris.
 name: promote
-run-name: ${{ github.event.context }} · ${{ github.event.state }}
+run-name: ${{ github.event.context || github.ref_name }}${{ github.event.state && format(' · {0}', github.event.state) }}
 
 on:
   status:
+  push:
+    branches: ['promote/*']
 
 permissions: {}
 
 jobs:
   staging:
-    if: github.event.context == 'dev/smoke' && github.event.state == 'success'
+    if: github.event.context == 'dev/smoke' && github.event.state == 'success' && github.event.sender.login == 'naqa92'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency: promote-staging
@@ -38,17 +41,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --quiet -m "staging: $version"
-          git push || { git pull --rebase && git push; }
+          git push --force origin HEAD:refs/heads/promote/staging
 
   prod:
-    if: github.event.context == 'staging/smoke' && github.event.state == 'success'
+    if: github.event.context == 'staging/smoke' && github.event.state == 'success' && github.event.sender.login == 'naqa92'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency: promote-prod
     permissions:
       id-token: write # signature sans clé
       packages: write # attestations de ce dépôt, jamais l'image
-      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,25 +95,42 @@ jobs:
           devbox run -q -- cosign attest --yes --type https://naqa92-portfolio-projects.github.io/promote-lab/staging-tested/v1 --predicate predicate.json "ghcr.io/naqa92-portfolio-projects/promote-lab-app@$DIGEST"
           rm predicate.json
 
-      # Une seule PR de prod ouverte : une version plus récente remplace la précédente.
-      - name: Open or update the production pull request
+      - name: Push the production branch
         if: steps.release.outputs.digest
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
           VERSION: ${{ steps.release.outputs.version }}
           DIGEST: ${{ steps.release.outputs.digest }}
           TESTED: ${{ github.event.sha }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch --quiet --create promote/prod
-          git commit --quiet -m "prod: $VERSION"
-          git push --force origin promote/prod
           # shellcheck disable=SC2016
           body="$(printf 'Met **%s** en production.\n\n- Image : `%s`\n- Testée en staging au commit %s, attestation signée.\n- Fusionner lance le canary ; revert de cette PR pour revenir en arrière.' "$VERSION" "$DIGEST" "$TESTED")"
-          if [ -n "$(gh pr list --head promote/prod --json number --jq '.[].number')" ]; then
-            gh pr edit promote/prod --title "prod: $VERSION" --body "$body"
+          git commit --quiet -m "prod: $VERSION" -m "$body"
+          git push --force origin HEAD:refs/heads/promote/prod
+
+  # Une seule PR ouverte par environnement : une version plus récente remplace la précédente.
+  pull-request:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: ${{ github.ref }}
+    permissions:
+      contents: write # fusion automatique de dev et staging
+      pull-requests: write
+    steps:
+      - name: Open the pull request, merge dev and staging once checked
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          title="${MESSAGE%%$'\n'*}"
+          body="${MESSAGE#"$title"}"
+          if [ -n "$(gh pr list --head "$BRANCH" --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --title "$title" --body "$body"
           else
-            gh pr create --base main --head promote/prod --title "prod: $VERSION" --body "$body"
+            gh pr create --base main --head "$BRANCH" --title "$title" --body "$body"
           fi
+          [ "$BRANCH" = promote/prod ] || gh pr merge "$BRANCH" --auto --squash

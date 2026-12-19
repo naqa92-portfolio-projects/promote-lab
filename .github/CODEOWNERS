@@ -1,0 +1,6 @@
+# Tout changement demande une approbation, sauf une nouvelle version en dev ou en staging.
+* @naqa92
+/releases/dev.yaml
+/releases/staging.yaml
+/deploy/dev/
+/deploy/staging/
