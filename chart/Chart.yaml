@@ -1,0 +1,4 @@
+apiVersion: v2
+name: app
+description: Application promue ; rendue en YAML dans deploy/ par scripts/render.sh
+version: 0.0.0

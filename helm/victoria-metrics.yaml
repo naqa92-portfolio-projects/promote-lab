@@ -1,0 +1,15 @@
+server:
+  extraArgs:
+    # Par défaut, les 30 dernières secondes sont masquées : l'analyse d'un canary récent serait vide.
+    search.latencyOffset: 5s
+  persistentVolume:
+    enabled: false
+  scrape:
+    enabled: true
+    config:
+      global:
+        scrape_interval: 5s
+      scrape_configs:
+        - job_name: traefik
+          static_configs:
+            - targets: ["traefik-metrics.traefik.svc:9100"]

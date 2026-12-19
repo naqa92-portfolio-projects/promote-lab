@@ -1,0 +1,12 @@
+image: ghcr.io/naqa92-portfolio-projects/promote-lab-app
+replicas: 1
+# Part des pages qui échouent (0 à 1) : le défaut injecté par task demo:broken.
+failureRate: "0"
+# Teste l'environnement après chaque déploiement et pose le résultat sur le commit.
+smoke: false
+# Expose la nouvelle version par paliers, avec retour automatique.
+canary: false
+
+# Écrits par la promotion dans releases/<environnement>.yaml.
+version: ""
+digest: ""

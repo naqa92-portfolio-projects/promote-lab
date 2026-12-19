@@ -1,0 +1,48 @@
+{{- if .Values.smoke }}
+# Un nom par contenu déployé : un Job du même nom, laissé par la version précédente, peut faire
+# croire à Argo CD que le test en cours a déjà réussi.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: smoke-{{ include (print $.Template.BasePath "/app.yaml") . | sha256sum | trunc 8 }}
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: smoke
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: smoke
+          image: python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
+          command: [python, -u, -c]
+          args:
+            - |
+              {{- .Files.Get "files/smoke.py" | nindent 14 }}
+          env:
+            - name: ENVIRONMENT
+              value: {{ .Values.environment }}
+            - name: VERSION
+              value: {{ .Values.version }}
+            - name: DIGEST
+              value: {{ .Values.digest }}
+            - name: GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: github-status
+                  key: token
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+{{- end }}

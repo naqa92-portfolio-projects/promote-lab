@@ -1,0 +1,135 @@
+version: '3'
+
+dotenv: ['.env']
+
+env:
+  KUBECONFIG: '{{.ROOT_DIR}}/.kube/config'
+  HELM_CONFIG_HOME: '{{.ROOT_DIR}}/.helm'
+  HELM_CACHE_HOME: '{{.ROOT_DIR}}/.helm/cache'
+  HELM_DATA_HOME: '{{.ROOT_DIR}}/.helm/data'
+  HELM_REPOSITORY_CONFIG: '{{.ROOT_DIR}}/.helm/repositories.yaml'
+
+vars:
+  CLUSTER: promote-lab
+  ARGO_REPO: https://argoproj.github.io/argo-helm
+  GATEWAY_API_VERSION: 'v1.7.1'
+  TRAEFIK_VERSION: '43.3.1'
+  ARGOCD_VERSION: '10.20.12'
+  ROLLOUTS_VERSION: '2.44.1'
+  VICTORIA_METRICS_VERSION: '0.53.0'
+  KYVERNO_VERSION: '3.10.0'
+
+tasks:
+  up:
+    desc: Crée le cluster kind, installe la plateforme et déploie les trois environnements
+    cmds:
+      - task: cluster
+      - task: platform
+      - task: environments
+
+  cluster:
+    desc: Cluster kind à un nœud
+    status:
+      - kind get clusters | grep -qx {{.CLUSTER}}
+    cmds:
+      - mkdir -p .kube
+      - kind create cluster --config kind/cluster.yaml --wait 120s
+
+  platform:
+    desc: Traefik, Argo CD, Argo Rollouts, VictoriaMetrics et Kyverno
+    cmds:
+      # Avant les contrôleurs qui les lisent : ils ne découvrent pas une CRD posée après leur démarrage.
+      - kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/{{.GATEWAY_API_VERSION}}/standard-install.yaml
+      - kubectl apply -f k8s/namespaces.yaml
+      - task: charts
+
+  charts:
+    internal: true
+    deps:
+      - task: chart
+        vars: { NAME: traefik, CHART: traefik, REPO: 'https://traefik.github.io/charts', VERSION: '{{.TRAEFIK_VERSION}}', NS: traefik, VALUES: traefik }
+      - task: chart
+        vars: { NAME: argocd, CHART: argo-cd, REPO: '{{.ARGO_REPO}}', VERSION: '{{.ARGOCD_VERSION}}', NS: argocd, VALUES: argocd }
+      - task: chart
+        vars: { NAME: argo-rollouts, CHART: argo-rollouts, REPO: '{{.ARGO_REPO}}', VERSION: '{{.ROLLOUTS_VERSION}}', NS: argo-rollouts, VALUES: argo-rollouts }
+      - task: chart
+        vars: { NAME: vm, CHART: victoria-metrics-single, REPO: 'https://victoriametrics.github.io/helm-charts', VERSION: '{{.VICTORIA_METRICS_VERSION}}', NS: metrics, VALUES: victoria-metrics }
+      - task: chart
+        vars: { NAME: kyverno, CHART: kyverno, REPO: 'https://kyverno.github.io/kyverno', VERSION: '{{.KYVERNO_VERSION}}', NS: kyverno, VALUES: kyverno }
+
+  chart:
+    internal: true
+    label: 'chart {{.NAME}}'
+    cmds:
+      - helm upgrade --install {{.NAME}} {{.CHART}} --repo {{.REPO}} --version {{.VERSION}} --namespace {{.NS}} --create-namespace -f helm/{{.VALUES}}.yaml --wait --timeout 5m > /dev/null
+
+  environments:
+    desc: Policy de prod, droits du smoke test, dev, staging et prod lus depuis Git, trafic simulé
+    cmds:
+      - kubectl apply -f policies/ -f k8s/smoke-rbac.yaml -f k8s/ui.yaml
+      - kubectl wait --for=jsonpath='{.status.conditionStatus.ready}'=true --timeout=120s imagevalidatingpolicy/tested-in-staging
+      - task: token
+      - kubectl apply -f argocd/apps.yaml
+      - ./scripts/wait-synced.sh
+      - kubectl apply -f k8s/traffic.yaml
+
+  token:
+    desc: Donne au smoke test le jeton qui pose les statuts (GITHUB_STATUS_TOKEN dans .env) ; sans lui, rien n'est promu
+    silent: true
+    cmds:
+      - |
+        if [ -z "${GITHUB_STATUS_TOKEN:-}" ]; then
+          echo "Pas de GITHUB_STATUS_TOKEN : les environnements tournent, la promotion automatique est coupée."
+          exit 0
+        fi
+        for ns in dev staging; do
+          printf %s "$GITHUB_STATUS_TOKEN" | kubectl -n "$ns" create secret generic github-status --from-file=token=/dev/stdin --dry-run=client -o yaml | kubectl apply -f - > /dev/null
+        done
+        echo "Jeton donné à dev et staging."
+
+  status:
+    desc: Version déployée dans chaque environnement
+    cmds: [./scripts/status.sh]
+
+  release:
+    desc: Construit une nouvelle version de l'application et la suit jusqu'à la PR de prod
+    cmds: [./scripts/demo.sh release]
+
+  demo:untested:
+    desc: Image signée par la CI mais jamais testée en staging ; Kyverno la refuse en prod
+    cmds: [./scripts/demo.sh untested]
+
+  demo:canary:
+    desc: Fusionne la PR de prod et suit le canary jusqu'à 100 %
+    cmds: [./scripts/demo.sh canary]
+
+  demo:broken:
+    desc: Met en prod une configuration qui échoue ; le canary revient en arrière
+    cmds: [./scripts/demo.sh broken]
+
+  demo:rollback:
+    desc: Annule la dernière PR de prod
+    cmds: [./scripts/demo.sh rollback]
+
+  check:
+    desc: Rendu du chart, secrets, workflows (ce que la CI exige)
+    vars:
+      BASE: '{{.BASE | default "origin/main"}}'
+    cmds:
+      - ./scripts/check-render.sh {{.BASE}}
+      - gitleaks git --no-banner --redact
+      - zizmor --offline .
+
+  verify:
+    desc: Vérifie de bout en bout ce que la documentation affirme
+    cmds: [./scripts/verify.sh]
+
+  docs:
+    desc: Documentation sur http://localhost:8000
+    cmds:
+      - uv run --locked --only-group docs mkdocs serve
+
+  down:
+    desc: Supprime le cluster
+    cmds:
+      - kind delete cluster --name {{.CLUSTER}}

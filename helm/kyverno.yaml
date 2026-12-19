@@ -1,0 +1,8 @@
+# Les policies visent aussi kubectl debug : sans ce droit de lecture, Kyverno les déclare non prêtes.
+reportsController:
+  rbac:
+    clusterRole:
+      extraResources:
+        - apiGroups: [""]
+          resources: [pods/ephemeralcontainers]
+          verbs: [get, list, watch]

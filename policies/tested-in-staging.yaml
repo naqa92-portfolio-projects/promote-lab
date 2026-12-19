@@ -1,0 +1,59 @@
+# En prod, chaque image est signée par la CI de l'application ET attestée « testée en staging »
+# par promote.yml. La signature dit d'où vient l'image, l'attestation dit par où elle est passée.
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: tested-in-staging
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  webhookConfiguration:
+    timeoutSeconds: 30
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: prod
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+      # kubectl debug ajoute un conteneur par cette sous-ressource.
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [UPDATE]
+        resources: [pods/ephemeralcontainers]
+  matchImageReferences:
+    - glob: "*"
+  attestors:
+    - name: build
+      cosign:
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subject: https://github.com/naqa92-portfolio-projects/promote-lab-app/.github/workflows/ci.yml@refs/heads/main
+        ctlog:
+          url: https://rekor.sigstore.dev
+    - name: promote
+      cosign:
+        source:
+          repository: ghcr.io/naqa92-portfolio-projects/promote-lab/attestations
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subject: https://github.com/naqa92-portfolio-projects/promote-lab/.github/workflows/promote.yml@refs/heads/main
+        ctlog:
+          url: https://rekor.sigstore.dev
+  attestations:
+    - name: staging
+      intoto:
+        type: https://naqa92-portfolio-projects.github.io/promote-lab/staging-tested/v1
+  variables:
+    - name: images
+      expression: >-
+        images.?containers.orValue([]) + images.?initContainers.orValue([]) + images.?ephemeralContainers.orValue([])
+  validations:
+    - expression: variables.images.all(ref, verifyImageSignatures(ref, [attestors.build]) > 0)
+      message: image non signée par la CI de promote-lab-app
+    - expression: variables.images.all(ref, verifyAttestationSignatures(ref, attestations.staging, [attestors.promote]) > 0)
+      message: image jamais testée en staging

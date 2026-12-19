@@ -1,0 +1,219 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    "group:allNonMajor",
+    "helpers:pinGitHubActionDigestsToSemver"
+  ],
+  "timezone": "Europe/Paris",
+  "schedule": [
+    "* 0-5 * * 1"
+  ],
+  "updateNotScheduled": false,
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/__fixtures__/**",
+    "deploy/**"
+  ],
+  "customManagers": [
+    {
+      "description": "go-task/setup-task : version de Task (with.version), que l'action ne fait pas monter avec son SHA",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "uses:[ \\t]*go-task/setup-task@[^\\n]*\\n(?:[ \\t]+[^-\\s][^\\n]*\\n)*?[ \\t]+version:[ \\t]*[\"']?(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?"
+      ],
+      "depNameTemplate": "go-task/task",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "description": "devbox installé par la CI (devbox-version)",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "devbox-version:[ \\t]*(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "jetify-com/devbox",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "uv installé par publish-docs (UV_VERSION)",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/publish-docs\\.yml$/"
+      ],
+      "matchStrings": [
+        "UV_VERSION:[ \\t]*(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "astral-sh/uv",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "Chart traefik installé par task platform",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "TRAEFIK_VERSION: '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "traefik",
+      "datasourceTemplate": "helm",
+      "registryUrlTemplate": "https://traefik.github.io/charts"
+    },
+    {
+      "description": "Chart argo-cd installé par task platform",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "ARGOCD_VERSION: '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "argo-cd",
+      "datasourceTemplate": "helm",
+      "registryUrlTemplate": "https://argoproj.github.io/argo-helm"
+    },
+    {
+      "description": "Chart argo-rollouts installé par task platform",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "ROLLOUTS_VERSION: '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "argo-rollouts",
+      "datasourceTemplate": "helm",
+      "registryUrlTemplate": "https://argoproj.github.io/argo-helm"
+    },
+    {
+      "description": "Chart victoria-metrics-single installé par task platform",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "VICTORIA_METRICS_VERSION: '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "victoria-metrics-single",
+      "datasourceTemplate": "helm",
+      "registryUrlTemplate": "https://victoriametrics.github.io/helm-charts"
+    },
+    {
+      "description": "Chart kyverno installé par task platform",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "KYVERNO_VERSION: '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "kyverno",
+      "datasourceTemplate": "helm",
+      "registryUrlTemplate": "https://kyverno.github.io/kyverno"
+    },
+    {
+      "description": "CRD Gateway API",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "GATEWAY_API_VERSION: '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "kubernetes-sigs/gateway-api",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "Plugin Gateway API d'Argo Rollouts",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^helm/argo-rollouts\\.yaml$/"
+      ],
+      "matchStrings": [
+        "image: (?<depName>ghcr\\.io/argoproj-labs/[^:]+):(?<currentValue>v[\\d.]+)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Patchs et digests : attendre 3 jours",
+      "matchUpdateTypes": [
+        "patch",
+        "digest"
+      ],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Minors et majeures : attendre 7 jours",
+      "matchUpdateTypes": [
+        "minor",
+        "major"
+      ],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Image promue par les workflows, jamais par Renovate",
+      "matchPackageNames": [
+        "ghcr.io/naqa92-portfolio-projects/promote-lab-app"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Image du smoke test : elle est aussi dans le rendu",
+      "matchFileNames": [
+        "chart/templates/smoke.yaml"
+      ],
+      "prBodyNotes": [
+        "Lancer `./scripts/render.sh dev` et commiter `deploy/dev`, faute de quoi le contrôle `check` échoue."
+      ]
+    },
+    {
+      "description": "Task : le checksum de setup-task ne suit pas la version",
+      "matchDepNames": [
+        "go-task/task"
+      ],
+      "groupName": "task",
+      "prBodyNotes": [
+        "Mettre à jour `with.checksum` de `go-task/setup-task` : SHA256 de l'archive de la plateforme du runner (ligne de `task_checksums.txt` de la release), faute de quoi le job échoue."
+      ]
+    },
+    {
+      "description": "uv : la somme SHA256 voisine ne suit pas la version",
+      "matchDepNames": [
+        "astral-sh/uv"
+      ],
+      "prBodyNotes": [
+        "Mettre à jour `UV_SHA256` (`uv-x86_64-unknown-linux-gnu.tar.gz.sha256` de la release), faute de quoi le job échoue."
+      ]
+    },
+    {
+      "description": "Devbox : paquets Nix, risque de casse au packaging ; les versions du poste se montent à la main",
+      "matchManagers": [
+        "devbox"
+      ],
+      "enabled": false
+    }
+  ],
+  "kubernetes": {
+    "managerFilePatterns": [
+      "/^k8s/.+\\.yaml$/",
+      "/^kind/.+\\.yaml$/",
+      "/^chart/templates/smoke\\.yaml$/"
+    ]
+  }
+}

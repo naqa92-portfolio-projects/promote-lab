@@ -1,0 +1,77 @@
+{{- if .Values.canary }}
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+{{- else }}
+apiVersion: apps/v1
+kind: Deployment
+{{- end }}
+metadata:
+  name: app
+spec:
+  replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: {{ .Values.image }}@{{ required "digest manquant : voir releases/" .Values.digest }}
+          env:
+            - name: ENVIRONMENT
+              value: {{ .Values.environment }}
+            - name: IMAGE_DIGEST
+              value: {{ .Values.digest }}
+            - name: FAILURE_RATE
+              value: {{ .Values.failureRate | quote }}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+  {{- if .Values.canary }}
+  # Revenir à l'une des 3 dernières versions saute les paliers : elle a déjà fait ses preuves.
+  rollbackWindow:
+    revisions: 3
+  strategy:
+    canary:
+      stableService: app
+      canaryService: app-canary
+      trafficRouting:
+        plugins:
+          argoproj-labs/gatewayAPI:
+            httpRoute: app
+            namespace: {{ .Values.environment }}
+      steps:
+        - setWeight: 20
+        - pause:
+            duration: 30s
+        - analysis:
+            templates:
+              - templateName: error-rate
+        - setWeight: 50
+        - pause:
+            duration: 15s
+  {{- end }}

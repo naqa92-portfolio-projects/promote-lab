@@ -1,0 +1,21 @@
+providers:
+  kubernetesGateway:
+    enabled: true
+gateway:
+  listeners:
+    web:
+      port: 8000
+      protocol: HTTP
+      namespacePolicy:
+        from: All
+# Le port 30080 du nœud kind ressort sur localhost:8088 (kind/cluster.yaml).
+ports:
+  web:
+    nodePort: 30080
+service:
+  spec:
+    type: NodePort
+metrics:
+  prometheus:
+    service:
+      enabled: true

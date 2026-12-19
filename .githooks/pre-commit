@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+set -eu
+run() { if command -v "$1" >/dev/null; then "$@"; else devbox run -q -- "$@"; fi; }
+run gitleaks git --pre-commit --staged --redact --no-banner
+
+if git diff --cached --name-only --diff-filter=ACMR -- .github | grep -q .; then
+  run zizmor --offline --collect=workflows,actions,dependabot .
+fi

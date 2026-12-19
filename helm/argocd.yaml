@@ -1,0 +1,15 @@
+dex:
+  enabled: false
+notifications:
+  enabled: false
+configs:
+  params:
+    server.insecure: "true"
+  cm:
+    # Le cluster interroge GitHub : un poste local ne peut pas recevoir de webhook.
+    timeout.reconciliation: 30s
+    timeout.reconciliation.jitter: 0s
+    # Lecture seule sans compte, acceptable parce que le port n'écoute que sur 127.0.0.1.
+    users.anonymous.enabled: "true"
+  rbac:
+    policy.default: role:readonly

@@ -1,0 +1,40 @@
+# Le smoke test lit la révision Git déployée dans son Application, et rien d'autre.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: smoke
+  namespace: dev
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: smoke
+  namespace: staging
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: smoke
+  namespace: argocd
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    resourceNames: [dev, staging]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: smoke
+  namespace: argocd
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: smoke
+subjects:
+  - kind: ServiceAccount
+    name: smoke
+    namespace: dev
+  - kind: ServiceAccount
+    name: smoke
+    namespace: staging

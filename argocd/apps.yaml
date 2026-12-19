@@ -1,0 +1,52 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: promote-lab
+  namespace: argocd
+spec:
+  sourceRepos: [https://github.com/naqa92-portfolio-projects/promote-lab.git]
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: dev
+    - server: https://kubernetes.default.svc
+      namespace: staging
+    - server: https://kubernetes.default.svc
+      namespace: prod
+---
+# Un environnement = un dossier de YAML déjà rendu. Argo CD n'exécute ni Helm ni script.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: environments
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: [missingkey=error]
+  generators:
+    - list:
+        elements:
+          - env: dev
+          - env: staging
+          - env: prod
+  template:
+    metadata:
+      name: "{{.env}}"
+    spec:
+      project: promote-lab
+      source:
+        repoURL: https://github.com/naqa92-portfolio-projects/promote-lab.git
+        targetRevision: HEAD
+        path: "deploy/{{.env}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.env}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions: [RespectIgnoreDifferences=true]
+      # Pendant un canary, c'est Argo Rollouts qui règle la part de trafic.
+      ignoreDifferences:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          jqPathExpressions: [".spec.rules[].backendRefs[].weight"]

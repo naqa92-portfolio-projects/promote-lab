@@ -1,0 +1,117 @@
+# Le cluster pose « dev/smoke » ou « staging/smoke » sur un commit ; chaque succès fait avancer la version.
+name: promote
+run-name: ${{ github.event.context }} · ${{ github.event.state }}
+
+on:
+  status:
+
+permissions: {}
+
+jobs:
+  staging:
+    if: github.event.context == 'dev/smoke' && github.event.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: promote-staging
+    permissions: {}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          ssh-key: ${{ secrets.PROMOTE_DEPLOY_KEY }}
+          persist-credentials: true # zizmor: ignore[artipacked] le job pousse avec cette clé
+
+      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
+        with:
+          devbox-version: 0.23.0
+          enable-cache: true
+
+      - name: Write the tested version in staging
+        env:
+          TESTED: ${{ github.event.sha }}
+        run: |
+          devbox run -q -- ./scripts/promote.sh dev staging "$TESTED"
+          git add releases deploy
+          git diff --cached --quiet && exit 0
+          version="$(devbox run -q -- yq .version releases/staging.yaml)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "staging: $version"
+          git push || { git pull --rebase && git push; }
+
+  prod:
+    if: github.event.context == 'staging/smoke' && github.event.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: promote-prod
+    permissions:
+      id-token: write # signature sans clé
+      packages: write # attestations de ce dépôt, jamais l'image
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          ssh-key: ${{ secrets.PROMOTE_DEPLOY_KEY }}
+          persist-credentials: true # zizmor: ignore[artipacked] le job pousse avec cette clé
+
+      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
+        with:
+          devbox-version: 0.23.0
+          enable-cache: true
+
+      - name: Prepare prod
+        id: release
+        env:
+          TESTED: ${{ github.event.sha }}
+        run: |
+          devbox run -q -- ./scripts/promote.sh staging prod "$TESTED"
+          git add releases deploy
+          if git diff --cached --quiet; then exit 0; fi
+          {
+            echo "version=$(devbox run -q -- yq .version releases/prod.yaml)"
+            echo "digest=$(devbox run -q -- yq .digest releases/prod.yaml)"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: steps.release.outputs.digest
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Attest that this image passed staging
+        if: steps.release.outputs.digest
+        env:
+          DIGEST: ${{ steps.release.outputs.digest }}
+          TESTED: ${{ github.event.sha }}
+          COSIGN_REPOSITORY: ghcr.io/naqa92-portfolio-projects/promote-lab/attestations
+        run: |
+          printf '{"environment":"staging","commit":"%s"}' "$TESTED" > predicate.json
+          devbox run -q -- cosign attest --yes --type https://naqa92-portfolio-projects.github.io/promote-lab/staging-tested/v1 --predicate predicate.json "ghcr.io/naqa92-portfolio-projects/promote-lab-app@$DIGEST"
+          rm predicate.json
+
+      # Une seule PR de prod ouverte : une version plus récente remplace la précédente.
+      - name: Open or update the production pull request
+        if: steps.release.outputs.digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.release.outputs.version }}
+          DIGEST: ${{ steps.release.outputs.digest }}
+          TESTED: ${{ github.event.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --quiet --create promote/prod
+          git commit --quiet -m "prod: $VERSION"
+          git push --force origin promote/prod
+          # shellcheck disable=SC2016
+          body="$(printf 'Met **%s** en production.\n\n- Image : `%s`\n- Testée en staging au commit %s, attestation signée.\n- Fusionner lance le canary ; revert de cette PR pour revenir en arrière.' "$VERSION" "$DIGEST" "$TESTED")"
+          if [ -n "$(gh pr list --head promote/prod --json number --jq '.[].number')" ]; then
+            gh pr edit promote/prod --title "prod: $VERSION" --body "$body"
+          else
+            gh pr create --base main --head promote/prod --title "prod: $VERSION" --body "$body"
+          fi

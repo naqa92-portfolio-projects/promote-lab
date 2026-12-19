@@ -1,0 +1,3 @@
+environment: prod
+replicas: 4
+canary: true
