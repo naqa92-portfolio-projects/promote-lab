@@ -515,6 +515,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#prs-even-for-robots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PRs, even for robots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dev-and-staging-on-their-own-production-by-a-person" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -708,6 +719,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#prs-even-for-robots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PRs, even for robots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dev-and-staging-on-their-own-production-by-a-person" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -810,11 +832,12 @@
 <p>Rebuilding for each environment gives three different images: a dependency may have changed in between, and what was tested is no longer what ships. Here CI builds once, and each environment points to the image by its digest, which nobody can move. A tag can be rewritten.</p>
 <p><strong>What it costs</strong>: nothing specific to an environment can go into the image. Every difference goes through configuration.</p>
 <h2 id="one-repository-for-the-application-one-for-deployment">One repository for the application, one for deployment<a class="headerlink" href="#one-repository-for-the-application-one-for-deployment" title="Permanent link">#</a></h2>
-<p>The application's CI can write only one thing elsewhere: the dev version. The second repository's history reads like a release log, with no code commits in between, and a configuration change does not rebuild the image.</p>
-<p><strong>What it costs</strong>: a change that touches both code and its configuration takes two PRs. For a small team with one service, a single repository is a sound choice.</p>
+<p>The application's CI can do only one thing elsewhere: propose a version for dev. The second repository's history reads like a release log, with no code commits in between, and a configuration change does not rebuild the image.</p>
+<p><strong>What it costs</strong>: a change that touches both code and its configuration takes two PRs.</p>
 <h2 id="folders-not-branches">Folders, not branches<a class="headerlink" href="#folders-not-branches" title="Permanent link">#</a></h2>
 <p>One branch per environment means merging, with its conflicts and omissions. With one folder per environment on <code>main</code>, comparing staging and production means comparing two files.</p>
-<p><strong>What it costs</strong>: whoever can merge to <code>main</code> can touch every environment. If permissions must differ, <code>CODEOWNERS</code> requires a review per folder.</p>
+<p>Permissions follow the folders: <code>CODEOWNERS</code> lets a new version move on its own in dev and staging, and requires an approval for everything else.</p>
+<p><strong>What it costs</strong>: the same YAML exists three times, once per environment. It is generated, never copied by hand.</p>
 <h2 id="the-final-yaml-in-git">The final YAML in Git<a class="headerlink" href="#the-final-yaml-in-git" title="Permanent link">#</a></h2>
 <p>Argo CD can render a Helm chart itself. The lab renders it earlier, during promotion, and commits the result: the production PR shows exactly what will change in the cluster, and a Helm upgrade changes nothing silently.</p>
 <p><strong>What it costs</strong>: generated files in the repository, and a CI check so that nobody edits them by hand.</p>
@@ -847,26 +870,30 @@
 </tbody>
 </table>
 <p><strong>What it costs</strong>: a token in the cluster, limited to the statuses of one repository, and about 150 lines of workflow to maintain. Beyond a few services, Kargo becomes the better choice.</p>
+<h2 id="prs-even-for-robots">PRs, even for robots<a class="headerlink" href="#prs-even-for-robots" title="Permanent link">#</a></h2>
+<p>The simplest way would be to exempt deploy keys from the <code>main</code> rule. One stolen key would then be enough to write to production. Here nobody is exempt: CI pushes a branch, GitHub turns it into a PR and merges it when the check passes. The administrator, the only maintainer here, can merge their own PR without a second approval, never without the check.</p>
+<p><strong>What it costs</strong>: three PRs per version, and about thirty seconds per environment.</p>
 <h2 id="dev-and-staging-on-their-own-production-by-a-person">Dev and staging on their own, production by a person<a class="headerlink" href="#dev-and-staging-on-their-own-production-by-a-person" title="Permanent link">#</a></h2>
-<p>Dev and staging move as soon as the test passes: waiting for an approval would teach nothing. Production requires a merge, because when to release is a decision, not a test result.</p>
+<p>Dev and staging move as soon as the test passes: waiting for an approval would teach nothing. Production requires an approval, because when to release is a decision, not a test result.</p>
 <p><strong>What it costs</strong>: production falls behind if nobody merges. With good test coverage and a proven canary, this step can go.</p>
 <h2 id="an-attestation-on-top-of-the-signature">An attestation on top of the signature<a class="headerlink" href="#an-attestation-on-top-of-the-signature" title="Permanent link">#</a></h2>
 <p>The signature says that CI built the image. It does not say it was tested: an image built five minutes ago is signed too. Passing staging is therefore attested separately, and Kyverno requires both in production. Not skipping staging no longer depends on everyone's discipline.</p>
 <p>The attestation lives in a package of the deployment repository. The repository that promotes therefore has no write access to the image.</p>
-<p><strong>What it costs</strong>: Kyverno, and a dependency on Sigstore and GHCR when production pods start.</p>
+<p>An admission check is only worth something while it is there. When Kyverno is stopped, it removes its webhooks and nothing filters any more. A <code>ValidatingAdmissionPolicy</code>, run by the API server itself, therefore rejects every production pod while Kyverno is not checking.</p>
+<p><strong>What it costs</strong>: Kyverno becomes necessary to start a pod in production. In a real production it runs with three replicas.</p>
 <h2 id="a-canary-with-real-traffic-splitting">A canary with real traffic splitting<a class="headerlink" href="#a-canary-with-real-traffic-splitting" title="Permanent link">#</a></h2>
 <p>Without routing, Argo Rollouts approximates 20% by starting one pod in five. The percentage then depends on the number of pods: starting at 1% would take a hundred. Here the gateway really sends 20% of requests to the canary, whatever the number of pods, and measures its errors separately.</p>
 <p>The split goes through Gateway API, the Kubernetes standard, not through Traefik's own resources. Changing the gateway would only affect the measurement query.</p>
-<p><strong>What it costs</strong>: a controller, a plugin and metrics. For a low-traffic application, a standard rolling update is enough, because a canary that sees ten requests proves nothing.</p>
+<p><strong>What it costs</strong>: a controller, a plugin and metrics. It also takes enough traffic to measure: the lab simulates it with k6.</p>
 <h2 id="victoriametrics-as-a-single-server">VictoriaMetrics as a single server<a class="headerlink" href="#victoriametrics-as-a-single-server" title="Permanent link">#</a></h2>
 <p>The canary analysis needs a metrics database, not an observability platform. A single server is enough, and answers the same query language as Prometheus.</p>
-<p><strong>What it costs</strong>: no dashboard, no alert.</p>
+<p><strong>What it costs</strong>: one pod. Dashboards and alerts are the subject of <a href="https://naqa92-portfolio-projects.github.io/observability-lab/">observability-lab</a>.</p>
 <h2 id="three-namespaces-one-cluster">Three namespaces, one cluster<a class="headerlink" href="#three-namespaces-one-cluster" title="Permanent link">#</a></h2>
-<p>The subject is the journey of a version, and it is the same with three clusters: only the destination address changes in Argo CD. A single cluster fits on a laptop.</p>
-<p><strong>What it costs</strong>: this is the clearest gap with a real production, which has at least its own cluster. Otherwise a Kubernetes upgrade or a faulty policy hits every environment at once.</p>
+<p>A lab choice: everything fits on a laptop and starts in under three minutes. The subject is the journey of a version, and it would be the same with one cluster per environment.</p>
+<p><strong>In a real production</strong>, production has its own cluster, so that a Kubernetes upgrade does not hit everything at once. Each cluster then has its own Argo CD, reading its <code>deploy/&lt;env&gt;</code> folder. The repository, the promotion and the attestation stay the same.</p>
 <h2 id="grype-blocks-before-publication">Grype blocks, before publication<a class="headerlink" href="#grype-blocks-before-publication" title="Permanent link">#</a></h2>
 <p>A high or critical CVE that has a fix stops CI. Blocking one without a fix would help nobody. The scan runs before the push: a rejected image exists in no registry.</p>
-<p><strong>What it costs</strong>: a CVE published one morning can block an unrelated change.</p>
+<p><strong>What it costs</strong>: a CVE published one morning can block an unrelated change. That is intended: Renovate proposes the update, and fixing it comes first.</p>
 <h2 id="what-about-flux">What about Flux?<a class="headerlink" href="#what-about-flux" title="Permanent link">#</a></h2>
 <p>The journey does not depend on Argo CD. The repository, the promotion, the attestation and Kyverno would stay the same. What would change:</p>
 <table>

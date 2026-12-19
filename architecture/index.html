@@ -434,10 +434,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#les-limites" class="md-nav__link">
+  <a href="#si-une-piece-tombe-ou-fuit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Les limites
+        Si une pièce tombe ou fuit
       
     </span>
   </a>
@@ -642,10 +642,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#les-limites" class="md-nav__link">
+  <a href="#si-une-piece-tombe-ou-fuit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Les limites
+        Si une pièce tombe ou fuit
       
     </span>
   </a>
@@ -679,7 +679,7 @@
   S --&gt;|"test réussi&lt;br/&gt;attestation"| PR{{"&lt;b&gt;PR&lt;/b&gt;&lt;br/&gt;fusion"}}
   PR --&gt; K{{"&lt;b&gt;Kyverno&lt;/b&gt;&lt;br/&gt;admission"}}
   K --&gt; P["&lt;b&gt;prod&lt;/b&gt;&lt;br/&gt;canary"]</code></pre>
-<p>Chaque passage est un commit dans <code>promote-lab</code>. Argo CD l'applique, puis le cluster répond par un statut sur ce commit.</p>
+<p>Chaque passage est une PR dans <code>promote-lab</code> : dev et staging fusionnent seuls une fois la CI passée, la prod attend une personne. Argo CD applique le commit, puis le cluster y répond par un statut.</p>
 <h2 id="deux-depots">Deux dépôts<a class="headerlink" href="#deux-depots" title="Permanent link">#</a></h2>
 <table>
 <thead>
@@ -693,7 +693,7 @@
 <tr>
 <td><code>promote-lab-app</code></td>
 <td>le code, son Dockerfile, sa CI</td>
-<td>son image, et la version de dev dans <code>promote-lab</code></td>
+<td>son image, et une branche de <code>promote-lab</code> pour proposer une version en dev</td>
 </tr>
 <tr>
 <td><code>promote-lab</code></td>
@@ -728,11 +728,11 @@
 <p>Promouvoir, c'est recopier <code>releases/&lt;env&gt;.yaml</code> dans l'environnement suivant et refaire le rendu. Un changement du chart suit le même chemin : dev l'applique aussitôt, staging et la prod à leur prochaine promotion. La CI refuse un <code>deploy/</code> qui ne correspond pas au rendu.</p>
 <h2 id="le-parcours-dune-version">Le parcours d'une version<a class="headerlink" href="#le-parcours-dune-version" title="Permanent link">#</a></h2>
 <ol>
-<li><strong>Build</strong> : la CI de l'application teste, construit, scanne, pousse et signe l'image, puis écrit son digest dans dev.</li>
+<li><strong>Build</strong> : la CI de l'application teste, construit, scanne, pousse et signe l'image, puis propose son digest en dev par une PR, fusionnée dès que la CI passe.</li>
 <li><strong>Dev</strong> : Argo CD applique le changement. Un Job attend que la bonne version réponde, charge vingt pages, puis pose le statut <code>dev/smoke</code> sur le commit déployé.</li>
-<li><strong>Staging</strong> : le statut déclenche <code>promote.yml</code>, qui écrit la même version dans staging. Le même test pose <code>staging/smoke</code>.</li>
+<li><strong>Staging</strong> : le statut déclenche <code>promote.yml</code>, qui propose la même version en staging, de la même façon. Le même test pose <code>staging/smoke</code>.</li>
 <li><strong>Preuve</strong> : <code>promote.yml</code> signe une attestation « testée en staging » pour ce digest et ouvre la PR de prod.</li>
-<li><strong>Prod</strong> : une personne relit et fusionne. Kyverno vérifie la signature et l'attestation, puis le canary commence.</li>
+<li><strong>Prod</strong> : une personne approuve et fusionne. Kyverno vérifie la signature et l'attestation, puis le canary commence.</li>
 </ol>
 <p>Si dev a changé entre le test et la promotion, rien n'avance : le commit plus récent a son propre test.</p>
 <h2 id="le-canary">Le canary<a class="headerlink" href="#le-canary" title="Permanent link">#</a></h2>
@@ -775,13 +775,13 @@
 <tbody>
 <tr>
 <td>CI de l'application</td>
-<td>deploy key sur <code>promote-lab</code></td>
-<td>écrire la version de dev</td>
+<td>deploy key sur <code>promote-lab</code>, sans accès à <code>main</code></td>
+<td>proposer la version de dev</td>
 </tr>
 <tr>
 <td><code>promote.yml</code></td>
-<td>deploy key, jeton du workflow</td>
-<td>écrire staging, ouvrir la PR de prod, signer l'attestation</td>
+<td>deploy key sans accès à <code>main</code>, jeton du workflow</td>
+<td>ouvrir les PR, fusionner dev et staging, signer l'attestation</td>
 </tr>
 <tr>
 <td>Test dans le cluster</td>
@@ -795,20 +795,43 @@
 </tr>
 <tr>
 <td>Personnes</td>
-<td>PR contrôlée, pas de push sur <code>main</code></td>
+<td>PR contrôlée et approuvée, pas de push sur <code>main</code></td>
 <td>mettre en prod, changer la configuration</td>
 </tr>
 </tbody>
 </table>
 <p>Aucun workflow n'a d'accès au cluster : c'est lui qui lit Git et qui appelle GitHub.</p>
-<h2 id="les-limites">Les limites<a class="headerlink" href="#les-limites" title="Permanent link">#</a></h2>
-<ul>
-<li><strong>Les deploy keys contournent la règle de <code>main</code></strong> : qui en vole une peut écrire dans Git sans PR. Kyverno refuserait encore une image non testée, pas un changement de configuration.</li>
-<li><strong>Le statut de commit déclenche l'attestation</strong> : qui peut poser un statut sur <code>promote-lab</code> peut faire passer une version de dev pour testée.</li>
-<li><strong>Un seul cluster</strong> : dev, staging et la prod partagent le même plan de contrôle. Une panne du cluster les touche tous.</li>
-<li><strong>L'admission dépend de Sigstore et de GHCR</strong> : s'ils sont injoignables, aucun nouveau pod n'entre en prod. Les pods en place continuent de tourner.</li>
-<li><strong>Arrêter Kyverno ouvre la prod</strong> : réduit à zéro réplique, il retire ses propres webhooks, et toute image passe jusqu'à son retour. S'il plante, au contraire, aucun pod n'entre.</li>
-</ul>
+<h2 id="si-une-piece-tombe-ou-fuit">Si une pièce tombe ou fuit<a class="headerlink" href="#si-une-piece-tombe-ou-fuit" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Ce qui arrive</th>
+<th>Ce que ça donne en prod</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Une deploy key est volée</td>
+<td>rien sans approbation : <code>main</code> n'a aucune exemption, et <code>CODEOWNERS</code> exige une personne pour tout ce qui n'est pas une nouvelle version en dev ou en staging</td>
+</tr>
+<tr>
+<td>Le jeton de statut est volé</td>
+<td>au pire, une version de staging est attestée sans son test ; elle attend encore l'approbation de la PR, puis le canary</td>
+</tr>
+<tr>
+<td>Kyverno est arrêté ou plante</td>
+<td>aucun nouveau pod n'entre : l'API server les refuse lui-même. L'application continue de répondre, et l'admission reprend seule 40 s après le retour de Kyverno</td>
+</tr>
+<tr>
+<td>Sigstore est injoignable</td>
+<td>rien : Kyverno vérifie les signatures avec les clés publiques qu'il a déjà. S'il redémarre pendant la panne, la prod se ferme jusqu'au retour de Sigstore</td>
+</tr>
+<tr>
+<td>GitHub est injoignable</td>
+<td>les promotions attendent, les trois environnements continuent de tourner</td>
+</tr>
+</tbody>
+</table>
 
 
 

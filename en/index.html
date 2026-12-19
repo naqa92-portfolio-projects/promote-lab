@@ -361,6 +361,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#in-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In numbers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#run-the-lab" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -552,6 +563,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#in-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In numbers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#run-the-lab" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -590,10 +612,54 @@
 <li><strong>A single image</strong>: all three environments show the same digest. Only their configuration differs.</li>
 <li><strong>Promotion without cluster access</strong>: a test runs in the cluster and puts its result on the commit. That status triggers the next step.</li>
 <li><strong>Proof, not a promise</strong>: passing staging is signed, and Kyverno requires it at the door of production.</li>
+<li><strong>Nobody above the rules</strong>: no key and no robot writes to <code>main</code>, and production requires an approval.</li>
 <li><strong>Progressive delivery</strong>: 20% of traffic, an error analysis, then the rest. A failing version is withdrawn automatically.</li>
 <li><strong>An uneventful rollback</strong>: revert the production PR.</li>
 </ul>
 <p>Why each component was chosen, and what it costs: <a href="decisions/">Decisions</a>.</p>
+<h2 id="in-numbers">In numbers<a class="headerlink" href="#in-numbers" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Result</th>
+<th>How to repeat it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>From build start to the production PR, hands off</td>
+<td>6 min 48 s</td>
+<td><code>task release</code></td>
+</tr>
+<tr>
+<td>Healthy version, from merge to 100% of traffic</td>
+<td>78 s, 720 requests, no error</td>
+<td><code>task demo:canary</code></td>
+</tr>
+<tr>
+<td>Failing version, from merge to automatic withdrawal</td>
+<td>37 s, 21 failed requests out of 280</td>
+<td><code>task demo:broken</code></td>
+</tr>
+<tr>
+<td>Back to the previous version, after the merge</td>
+<td>11 s</td>
+<td><code>task demo:rollback</code></td>
+</tr>
+<tr>
+<td>Full installation, cluster included</td>
+<td>2 min 15 s to 2 min 40 s</td>
+<td><code>task up</code></td>
+</tr>
+<tr>
+<td>Claims in this documentation checked by one command</td>
+<td>15 out of 15</td>
+<td><code>task verify</code></td>
+</tr>
+</tbody>
+</table>
+<p>Measured on 19 December 2026 on a laptop, with a kind cluster and GitHub's free runners.</p>
 <h2 id="run-the-lab">Run the lab<a class="headerlink" href="#run-the-lab" title="Permanent link">#</a></h2>
 <p>Prerequisites: Linux or WSL2, Docker and <a href="https://www.jetify.com/devbox">devbox</a>, which provides the tools at the versions pinned in the repository. Allow 5 GB of memory and three minutes.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/naqa92-portfolio-projects/promote-lab.git
@@ -656,12 +722,16 @@ devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </sp
 <td>an image never tested in staging is rejected in production</td>
 </tr>
 <tr>
+<td><code>task demo:no-kyverno</code></td>
+<td>without Kyverno, production closes instead of opening</td>
+</tr>
+<tr>
 <td><code>task down</code></td>
 <td>deletes the cluster</td>
 </tr>
 </tbody>
 </table>
-<p><code>task up</code>, <code>status</code>, <code>verify</code> and <code>demo:untested</code> work for everyone. <code>release</code>, <code>demo:canary</code>, <code>demo:broken</code> and <code>demo:rollback</code> write to the repositories, so they need write access: the <a href="demo/">Demo</a> shows what they produce.</p>
+<p><code>task up</code>, <code>status</code>, <code>verify</code>, <code>demo:untested</code> and <code>demo:no-kyverno</code> work for everyone. <code>release</code>, <code>demo:canary</code>, <code>demo:broken</code> and <code>demo:rollback</code> write to the repositories, so they need write access: the <a href="demo/">Demo</a> shows what they produce.</p>
 
 
 

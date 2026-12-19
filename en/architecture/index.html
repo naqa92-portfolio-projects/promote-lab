@@ -434,10 +434,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#limits" class="md-nav__link">
+  <a href="#if-a-part-fails-or-leaks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Limits
+        If a part fails or leaks
       
     </span>
   </a>
@@ -642,10 +642,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#limits" class="md-nav__link">
+  <a href="#if-a-part-fails-or-leaks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Limits
+        If a part fails or leaks
       
     </span>
   </a>
@@ -679,7 +679,7 @@
   S --&gt;|"test passed&lt;br/&gt;attestation"| PR{{"&lt;b&gt;PR&lt;/b&gt;&lt;br/&gt;merge"}}
   PR --&gt; K{{"&lt;b&gt;Kyverno&lt;/b&gt;&lt;br/&gt;admission"}}
   K --&gt; P["&lt;b&gt;prod&lt;/b&gt;&lt;br/&gt;canary"]</code></pre>
-<p>Each step is a commit in <code>promote-lab</code>. Argo CD applies it, then the cluster answers with a status on that commit.</p>
+<p>Each step is a PR in <code>promote-lab</code>: dev and staging merge on their own once CI passes, production waits for a person. Argo CD applies the commit, then the cluster answers it with a status.</p>
 <h2 id="two-repositories">Two repositories<a class="headerlink" href="#two-repositories" title="Permanent link">#</a></h2>
 <table>
 <thead>
@@ -693,7 +693,7 @@
 <tr>
 <td><code>promote-lab-app</code></td>
 <td>the code, its Dockerfile, its CI</td>
-<td>its image, and the dev version in <code>promote-lab</code></td>
+<td>its image, and a <code>promote-lab</code> branch to propose a version for dev</td>
 </tr>
 <tr>
 <td><code>promote-lab</code></td>
@@ -728,11 +728,11 @@
 <p>Promoting means copying <code>releases/&lt;env&gt;.yaml</code> to the next environment and rendering again. A chart change takes the same path: dev applies it at once, staging and production at their next promotion. CI rejects a <code>deploy/</code> that does not match the render.</p>
 <h2 id="the-journey-of-a-version">The journey of a version<a class="headerlink" href="#the-journey-of-a-version" title="Permanent link">#</a></h2>
 <ol>
-<li><strong>Build</strong>: the application's CI tests, builds, scans, pushes and signs the image, then writes its digest to dev.</li>
+<li><strong>Build</strong>: the application's CI tests, builds, scans, pushes and signs the image, then proposes its digest for dev in a PR, merged as soon as CI passes.</li>
 <li><strong>Dev</strong>: Argo CD applies the change. A Job waits for the right version to answer, loads twenty pages, then puts the <code>dev/smoke</code> status on the deployed commit.</li>
-<li><strong>Staging</strong>: the status triggers <code>promote.yml</code>, which writes the same version to staging. The same test posts <code>staging/smoke</code>.</li>
+<li><strong>Staging</strong>: the status triggers <code>promote.yml</code>, which proposes the same version for staging in the same way. The same test posts <code>staging/smoke</code>.</li>
 <li><strong>Proof</strong>: <code>promote.yml</code> signs a "tested in staging" attestation for that digest and opens the production PR.</li>
-<li><strong>Production</strong>: a person reviews and merges. Kyverno checks the signature and the attestation, then the canary starts.</li>
+<li><strong>Production</strong>: a person approves and merges. Kyverno checks the signature and the attestation, then the canary starts.</li>
 </ol>
 <p>If dev changed between the test and the promotion, nothing moves: the newer commit has its own test.</p>
 <h2 id="the-canary">The canary<a class="headerlink" href="#the-canary" title="Permanent link">#</a></h2>
@@ -775,13 +775,13 @@
 <tbody>
 <tr>
 <td>Application CI</td>
-<td>deploy key on <code>promote-lab</code></td>
-<td>writing the dev version</td>
+<td>deploy key on <code>promote-lab</code>, no access to <code>main</code></td>
+<td>proposing the dev version</td>
 </tr>
 <tr>
 <td><code>promote.yml</code></td>
-<td>deploy key, workflow token</td>
-<td>writing staging, opening the production PR, signing the attestation</td>
+<td>deploy key with no access to <code>main</code>, workflow token</td>
+<td>opening the PRs, merging dev and staging, signing the attestation</td>
 </tr>
 <tr>
 <td>Test in the cluster</td>
@@ -795,20 +795,43 @@
 </tr>
 <tr>
 <td>People</td>
-<td>checked PRs, no push to <code>main</code></td>
+<td>checked and approved PRs, no push to <code>main</code></td>
 <td>releasing to production, changing configuration</td>
 </tr>
 </tbody>
 </table>
 <p>No workflow has access to the cluster: the cluster reads Git and calls GitHub.</p>
-<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">#</a></h2>
-<ul>
-<li><strong>Deploy keys bypass the <code>main</code> rule</strong>: whoever steals one can write to Git without a PR. Kyverno would still reject an untested image, but not a configuration change.</li>
-<li><strong>The commit status triggers the attestation</strong>: whoever can post a status on <code>promote-lab</code> can pass a dev version off as tested.</li>
-<li><strong>A single cluster</strong>: dev, staging and production share one control plane. A cluster outage hits all three.</li>
-<li><strong>Admission depends on Sigstore and GHCR</strong>: if they are unreachable, no new pod enters production. Running pods keep running.</li>
-<li><strong>Stopping Kyverno opens production</strong>: scaled down to zero, it removes its own webhooks, and any image gets in until it is back. If it crashes, on the other hand, no pod gets in.</li>
-</ul>
+<h2 id="if-a-part-fails-or-leaks">If a part fails or leaks<a class="headerlink" href="#if-a-part-fails-or-leaks" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>What happens</th>
+<th>What it means for production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A deploy key is stolen</td>
+<td>nothing without an approval: nobody is exempt from the <code>main</code> rule, and <code>CODEOWNERS</code> requires a person for anything other than a new version in dev or staging</td>
+</tr>
+<tr>
+<td>The status token is stolen</td>
+<td>at worst, a version in staging is attested without its test; it still waits for the PR approval, then the canary</td>
+</tr>
+<tr>
+<td>Kyverno is stopped or crashes</td>
+<td>no new pod gets in: the API server rejects them itself. The application keeps answering, and admission resumes on its own 40 s after Kyverno is back</td>
+</tr>
+<tr>
+<td>Sigstore is unreachable</td>
+<td>nothing: Kyverno checks signatures with the public keys it already holds. If it restarts during the outage, production closes until Sigstore is back</td>
+</tr>
+<tr>
+<td>GitHub is unreachable</td>
+<td>promotions wait, all three environments keep running</td>
+</tr>
+</tbody>
+</table>
 
 
 

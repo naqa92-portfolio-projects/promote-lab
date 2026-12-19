@@ -515,6 +515,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#des-pr-meme-pour-les-robots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Des PR, même pour les robots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dev-et-staging-seuls-la-prod-par-une-personne" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -708,6 +719,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#des-pr-meme-pour-les-robots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Des PR, même pour les robots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dev-et-staging-seuls-la-prod-par-une-personne" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -810,11 +832,12 @@
 <p>Reconstruire pour chaque environnement donne trois images différentes : une dépendance a pu changer entre-temps, et ce qui a été testé n'est plus ce qui est livré. Ici la CI construit une fois, et chaque environnement désigne l'image par son digest, que personne ne peut déplacer. Un tag, lui, peut être réécrit.</p>
 <p><strong>Ce que ça coûte</strong> : rien de propre à un environnement ne peut entrer dans l'image. Toute différence passe par la configuration.</p>
 <h2 id="un-depot-pour-lapplication-un-pour-le-deploiement">Un dépôt pour l'application, un pour le déploiement<a class="headerlink" href="#un-depot-pour-lapplication-un-pour-le-deploiement" title="Permanent link">#</a></h2>
-<p>La CI de l'application ne peut écrire qu'une chose ailleurs : la version de dev. L'historique du second dépôt se lit comme un journal des mises en production, sans commits de code au milieu, et un changement de configuration ne reconstruit pas l'image.</p>
-<p><strong>Ce que ça coûte</strong> : une évolution qui touche le code et sa configuration demande deux PR. Pour une petite équipe avec un seul service, un dépôt unique se défend.</p>
+<p>La CI de l'application ne peut faire qu'une chose ailleurs : proposer une version en dev. L'historique du second dépôt se lit comme un journal des mises en production, sans commits de code au milieu, et un changement de configuration ne reconstruit pas l'image.</p>
+<p><strong>Ce que ça coûte</strong> : une évolution qui touche le code et sa configuration demande deux PR.</p>
 <h2 id="des-dossiers-pas-des-branches">Des dossiers, pas des branches<a class="headerlink" href="#des-dossiers-pas-des-branches" title="Permanent link">#</a></h2>
 <p>Une branche par environnement oblige à fusionner, avec ses conflits et ses oublis. Avec un dossier par environnement sur <code>main</code>, comparer staging et la prod revient à comparer deux fichiers.</p>
-<p><strong>Ce que ça coûte</strong> : qui peut fusionner sur <code>main</code> peut toucher à tous les environnements. Si les droits doivent différer, <code>CODEOWNERS</code> exige une relecture par dossier.</p>
+<p>Les droits suivent les dossiers : <code>CODEOWNERS</code> laisse une nouvelle version avancer seule en dev et en staging, et exige une approbation pour tout le reste.</p>
+<p><strong>Ce que ça coûte</strong> : le même YAML existe en trois exemplaires, un par environnement. Il est généré, jamais recopié à la main.</p>
 <h2 id="le-yaml-final-dans-git">Le YAML final dans Git<a class="headerlink" href="#le-yaml-final-dans-git" title="Permanent link">#</a></h2>
 <p>Argo CD sait rendre un chart Helm lui-même. Le lab le rend avant, dans la promotion, et commite le résultat : la PR de prod montre exactement ce qui va changer dans le cluster, et une mise à jour de Helm ne modifie rien en silence.</p>
 <p><strong>Ce que ça coûte</strong> : des fichiers générés dans le dépôt, et un contrôle de CI pour que personne ne les édite à la main.</p>
@@ -847,26 +870,30 @@
 </tbody>
 </table>
 <p><strong>Ce que ça coûte</strong> : un jeton dans le cluster, limité aux statuts d'un seul dépôt, et environ 150 lignes de workflow à maintenir. À partir de quelques services, Kargo devient le meilleur choix.</p>
+<h2 id="des-pr-meme-pour-les-robots">Des PR, même pour les robots<a class="headerlink" href="#des-pr-meme-pour-les-robots" title="Permanent link">#</a></h2>
+<p>Le plus simple serait d'exempter les deploy keys de la règle de <code>main</code>. Une clé volée suffirait alors pour écrire en prod. Ici personne n'est exempté : la CI pousse une branche, GitHub en fait une PR et la fusionne quand le contrôle passe. L'administrateur, seul mainteneur ici, peut fusionner sa propre PR sans seconde approbation, jamais sans le contrôle.</p>
+<p><strong>Ce que ça coûte</strong> : trois PR par version, et une trentaine de secondes par environnement.</p>
 <h2 id="dev-et-staging-seuls-la-prod-par-une-personne">Dev et staging seuls, la prod par une personne<a class="headerlink" href="#dev-et-staging-seuls-la-prod-par-une-personne" title="Permanent link">#</a></h2>
-<p>Dev et staging avancent dès que le test passe : attendre une validation n'y apprendrait rien. La prod demande une fusion, parce que le moment d'une mise en production est une décision, pas un résultat de test.</p>
+<p>Dev et staging avancent dès que le test passe : attendre une validation n'y apprendrait rien. La prod demande une approbation, parce que le moment d'une mise en production est une décision, pas un résultat de test.</p>
 <p><strong>Ce que ça coûte</strong> : la prod prend du retard si personne ne fusionne. Avec une bonne couverture de tests et un canary éprouvé, cette étape peut disparaître.</p>
 <h2 id="une-attestation-en-plus-de-la-signature">Une attestation, en plus de la signature<a class="headerlink" href="#une-attestation-en-plus-de-la-signature" title="Permanent link">#</a></h2>
 <p>La signature dit que la CI a construit l'image. Elle ne dit pas qu'elle a été testée : une image construite il y a cinq minutes est signée elle aussi. Le passage en staging est donc attesté à part, et Kyverno exige les deux en prod. Sauter staging ne tient plus à la discipline de chacun.</p>
 <p>L'attestation vit dans un package du dépôt de déploiement. Le dépôt qui promeut n'a ainsi aucun droit d'écriture sur l'image.</p>
-<p><strong>Ce que ça coûte</strong> : Kyverno, et une dépendance à Sigstore et à GHCR au démarrage des pods de prod.</p>
+<p>Un contrôle d'admission ne vaut que s'il est là. Quand on arrête Kyverno, il retire ses webhooks et plus rien ne filtre. Une <code>ValidatingAdmissionPolicy</code>, exécutée par l'API server lui-même, refuse donc tout pod de prod tant que Kyverno ne contrôle pas.</p>
+<p><strong>Ce que ça coûte</strong> : Kyverno devient nécessaire pour démarrer un pod en prod. En production, il tourne avec trois répliques.</p>
 <h2 id="un-canary-avec-un-vrai-partage-du-trafic">Un canary avec un vrai partage du trafic<a class="headerlink" href="#un-canary-avec-un-vrai-partage-du-trafic" title="Permanent link">#</a></h2>
 <p>Sans routage, Argo Rollouts approche 20 % en démarrant un pod sur cinq. Le pourcentage dépend alors du nombre de pods : impossible de commencer à 1 % sans en lancer cent. Ici la passerelle envoie réellement 20 % des requêtes au canary, quel que soit le nombre de pods, et mesure ses erreurs séparément.</p>
 <p>Le partage passe par Gateway API, le standard de Kubernetes, et non par les ressources propres à Traefik. Changer de passerelle ne toucherait que la requête de mesure.</p>
-<p><strong>Ce que ça coûte</strong> : un contrôleur, un plugin et des métriques. Pour une application à faible trafic, un déploiement progressif classique suffit, car un canary qui ne voit que dix requêtes ne prouve rien.</p>
+<p><strong>Ce que ça coûte</strong> : un contrôleur, un plugin et des métriques. Il faut aussi assez de trafic pour mesurer : le lab le simule avec k6.</p>
 <h2 id="victoriametrics-en-un-seul-serveur">VictoriaMetrics en un seul serveur<a class="headerlink" href="#victoriametrics-en-un-seul-serveur" title="Permanent link">#</a></h2>
 <p>L'analyse du canary a besoin d'une base de métriques, pas d'une plateforme d'observabilité. Un seul serveur suffit, et répond au même langage de requête que Prometheus.</p>
-<p><strong>Ce que ça coûte</strong> : ni tableau de bord, ni alerte.</p>
+<p><strong>Ce que ça coûte</strong> : un pod. Les tableaux de bord et les alertes sont le sujet d'<a href="https://naqa92-portfolio-projects.github.io/observability-lab/">observability-lab</a>.</p>
 <h2 id="trois-namespaces-un-cluster">Trois namespaces, un cluster<a class="headerlink" href="#trois-namespaces-un-cluster" title="Permanent link">#</a></h2>
-<p>Le sujet est le parcours d'une version, et il est identique avec trois clusters : seule l'adresse de destination change dans Argo CD. Un seul cluster tient sur un portable.</p>
-<p><strong>Ce que ça coûte</strong> : c'est l'écart le plus net avec une vraie production, où la prod a au minimum son propre cluster. Sinon, une mise à jour de Kubernetes ou une policy fautive touche tous les environnements à la fois.</p>
+<p>Un choix de lab : tout tient sur un portable et démarre en moins de trois minutes. Le sujet est le parcours d'une version, et il serait le même avec un cluster par environnement.</p>
+<p><strong>En production</strong>, la prod a son propre cluster, pour qu'une mise à jour de Kubernetes ne touche pas tout à la fois. Chaque cluster a alors son Argo CD, qui lit son dossier <code>deploy/&lt;env&gt;</code>. Le dépôt, la promotion et l'attestation ne changent pas.</p>
 <h2 id="grype-bloquant-avant-la-publication">Grype bloquant, avant la publication<a class="headerlink" href="#grype-bloquant-avant-la-publication" title="Permanent link">#</a></h2>
 <p>Une CVE haute ou critique qui a un correctif arrête la CI. Sans correctif, la bloquer n'aiderait personne. Le scan a lieu avant le push : une image refusée n'existe dans aucun registre.</p>
-<p><strong>Ce que ça coûte</strong> : une CVE publiée un matin peut bloquer un changement sans rapport avec elle.</p>
+<p><strong>Ce que ça coûte</strong> : une CVE publiée un matin peut bloquer un changement sans rapport avec elle. C'est voulu : Renovate propose la mise à jour, et la corriger passe avant.</p>
 <h2 id="et-avec-flux">Et avec Flux ?<a class="headerlink" href="#et-avec-flux" title="Permanent link">#</a></h2>
 <p>Le parcours ne dépend pas d'Argo CD. Le dépôt, la promotion, l'attestation et Kyverno resteraient identiques. Changeraient :</p>
 <table>

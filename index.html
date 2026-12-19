@@ -361,6 +361,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#en-chiffres" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        En chiffres
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lancer-le-lab" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -552,6 +563,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#en-chiffres" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        En chiffres
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lancer-le-lab" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -590,10 +612,54 @@
 <li><strong>Une seule image</strong> : les trois environnements affichent le même digest. Seule leur configuration diffère.</li>
 <li><strong>Une promotion sans accès au cluster</strong> : un test tourne dans le cluster et pose son résultat sur le commit. Ce statut déclenche l'étape suivante.</li>
 <li><strong>Une preuve, pas une promesse</strong> : le passage en staging est signé, et Kyverno l'exige à l'entrée de la prod.</li>
+<li><strong>Personne au-dessus des règles</strong> : ni clé ni robot n'écrit sur <code>main</code>, et la prod demande une approbation.</li>
 <li><strong>Une mise en prod progressive</strong> : 20 % du trafic, une analyse des erreurs, puis le reste. Une version qui échoue est retirée seule.</li>
 <li><strong>Un retour arrière banal</strong> : annuler la PR de prod.</li>
 </ul>
 <p>Le choix de chaque brique, et ce qu'il coûte : <a href="decisions/">Décisions</a>.</p>
+<h2 id="en-chiffres">En chiffres<a class="headerlink" href="#en-chiffres" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Mesure</th>
+<th>Résultat</th>
+<th>Comment la refaire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Du lancement du build à la PR de prod, sans intervention</td>
+<td>6 min 48</td>
+<td><code>task release</code></td>
+</tr>
+<tr>
+<td>Version saine, de la fusion à 100 % du trafic</td>
+<td>78 s, 720 requêtes, aucune erreur</td>
+<td><code>task demo:canary</code></td>
+</tr>
+<tr>
+<td>Version qui échoue, de la fusion au retrait automatique</td>
+<td>37 s, 21 requêtes en erreur sur 280</td>
+<td><code>task demo:broken</code></td>
+</tr>
+<tr>
+<td>Retour à la version précédente, après la fusion</td>
+<td>11 s</td>
+<td><code>task demo:rollback</code></td>
+</tr>
+<tr>
+<td>Installation complète, cluster compris</td>
+<td>2 min 15 à 2 min 40</td>
+<td><code>task up</code></td>
+</tr>
+<tr>
+<td>Affirmations de cette documentation vérifiées par une commande</td>
+<td>15 sur 15</td>
+<td><code>task verify</code></td>
+</tr>
+</tbody>
+</table>
+<p>Mesuré le 19 décembre 2026 sur un portable, avec un cluster kind et les runners gratuits de GitHub.</p>
 <h2 id="lancer-le-lab">Lancer le lab<a class="headerlink" href="#lancer-le-lab" title="Permanent link">#</a></h2>
 <p>Prérequis : Linux ou WSL2, Docker et <a href="https://www.jetify.com/devbox">devbox</a>, qui fournit les outils aux versions du dépôt. Compter 5 Go de mémoire et trois minutes.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/naqa92-portfolio-projects/promote-lab.git
@@ -656,12 +722,16 @@ devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </sp
 <td>une image jamais testée en staging est refusée en prod</td>
 </tr>
 <tr>
+<td><code>task demo:no-kyverno</code></td>
+<td>sans Kyverno, la prod se ferme au lieu de s'ouvrir</td>
+</tr>
+<tr>
 <td><code>task down</code></td>
 <td>supprime le cluster</td>
 </tr>
 </tbody>
 </table>
-<p><code>task up</code>, <code>status</code>, <code>verify</code> et <code>demo:untested</code> marchent pour tout le monde. <code>release</code>, <code>demo:canary</code>, <code>demo:broken</code> et <code>demo:rollback</code> écrivent dans les dépôts et demandent donc d'en avoir les droits : la <a href="demo/">Démo</a> montre ce qu'elles donnent.</p>
+<p><code>task up</code>, <code>status</code>, <code>verify</code>, <code>demo:untested</code> et <code>demo:no-kyverno</code> marchent pour tout le monde. <code>release</code>, <code>demo:canary</code>, <code>demo:broken</code> et <code>demo:rollback</code> écrivent dans les dépôts et demandent donc d'en avoir les droits : la <a href="demo/">Démo</a> montre ce qu'elles donnent.</p>
 
 
 
