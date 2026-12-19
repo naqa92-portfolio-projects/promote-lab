@@ -1,0 +1,138 @@
+---
+# Source: app/templates/network.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+spec:
+  selector:
+    app: app
+  ports:
+    - port: 80
+      targetPort: 8080
+
+---
+# Source: app/templates/network.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-canary
+spec:
+  selector:
+    app: app
+  ports:
+    - port: 80
+      targetPort: 8080
+
+---
+# Source: app/templates/analysis.yaml
+# Part d'erreurs 5xx vues par la passerelle sur le seul canary. Sans mesure, l'analyse échoue :
+# une version qu'on ne sait pas juger n'avance pas.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: error-rate
+spec:
+  metrics:
+    - name: error-rate
+      interval: 10s
+      count: 3
+      failureLimit: 0
+      successCondition: len(result) > 0 && result[0] < 0.05
+      provider:
+        prometheus:
+          address: http://vm-victoria-metrics-single-server.metrics.svc:8428
+          query: |
+            (sum(rate(traefik_service_requests_total{service=~".*-prod-app-canary-.*",code=~"5.."}[30s])) or vector(0))
+            / sum(rate(traefik_service_requests_total{service=~".*-prod-app-canary-.*"}[30s]))
+
+---
+# Source: app/templates/network.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: app
+spec:
+  parentRefs:
+    - name: traefik-gateway
+      namespace: traefik
+  hostnames: [prod.localtest.me]
+  rules:
+    - backendRefs:
+        - name: app
+          port: 80
+        - name: app-canary
+          port: 80
+
+---
+# Source: app/templates/app.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: app
+spec:
+  replicas: 4
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: ghcr.io/naqa92-portfolio-projects/promote-lab-app@sha256:ab40532bd3326fc05060c0d19f3445f0b2de390512fa73793b2c8babaa94926c
+          env:
+            - name: ENVIRONMENT
+              value: prod
+            - name: IMAGE_DIGEST
+              value: sha256:ab40532bd3326fc05060c0d19f3445f0b2de390512fa73793b2c8babaa94926c
+            - name: FAILURE_RATE
+              value: "0"
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+  # Revenir à l'une des 3 dernières versions saute les paliers : elle a déjà fait ses preuves.
+  rollbackWindow:
+    revisions: 3
+  strategy:
+    canary:
+      stableService: app
+      canaryService: app-canary
+      trafficRouting:
+        plugins:
+          argoproj-labs/gatewayAPI:
+            httpRoute: app
+            namespace: prod
+      steps:
+        - setWeight: 20
+        - pause:
+            duration: 30s
+        - analysis:
+            templates:
+              - templateName: error-rate
+        - setWeight: 50
+        - pause:
+            duration: 15s
