@@ -67,3 +67,4 @@ Aucun workflow n'a d'accès au cluster : c'est lui qui lit Git et qui appelle Gi
 - **Le statut de commit déclenche l'attestation** : qui peut poser un statut sur `promote-lab` peut faire passer une version de dev pour testée.
 - **Un seul cluster** : dev, staging et la prod partagent le même plan de contrôle. Une panne du cluster les touche tous.
 - **L'admission dépend de Sigstore et de GHCR** : s'ils sont injoignables, aucun nouveau pod n'entre en prod. Les pods en place continuent de tourner.
+- **Arrêter Kyverno ouvre la prod** : réduit à zéro réplique, il retire ses propres webhooks, et toute image passe jusqu'à son retour. S'il plante, au contraire, aucun pod n'entre.
