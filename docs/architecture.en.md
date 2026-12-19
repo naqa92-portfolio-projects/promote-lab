@@ -67,3 +67,4 @@ No workflow has access to the cluster: the cluster reads Git and calls GitHub.
 - **The commit status triggers the attestation**: whoever can post a status on `promote-lab` can pass a dev version off as tested.
 - **A single cluster**: dev, staging and production share one control plane. A cluster outage hits all three.
 - **Admission depends on Sigstore and GHCR**: if they are unreachable, no new pod enters production. Running pods keep running.
+- **Stopping Kyverno opens production**: scaled down to zero, it removes its own webhooks, and any image gets in until it is back. If it crashes, on the other hand, no pod gets in.
