@@ -1,3 +1,4 @@
 environment: prod
 replicas: 4
 canary: true
+failureRate: "0.3"
