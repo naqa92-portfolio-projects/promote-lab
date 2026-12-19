@@ -4,7 +4,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: migrations-700641ef
+  name: migrations-1485b210
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
 data:
@@ -15,13 +15,9 @@ data:
     );
   
     INSERT INTO notes (text) VALUES ('Première note, écrite par la migration');
-  20261219130000_author.sql: |
-    -- La valeur par défaut laisse la version précédente écrire des notes sans connaître la colonne.
-    ALTER TABLE notes ADD COLUMN author text NOT NULL DEFAULT 'anonyme';
   atlas.sum: |
-    h1:ZX78iCVwbzn2KCgQrGOB9bH1q+3Ax8kK08FWdqT0BdU=
+    h1:4UPk8XJRNwAv+NAN0RupCRYMzhAaYEvN6PgA3DxBLcU=
     20261219000000_notes.sql h1:cOQajxRtzLm4ZfVHaEtTfCDQCmIpnspibtJxJwEysR4=
-    20261219130000_author.sql h1:Rqj1C5VioYpA2ChfQqBDXfQRNO9G7SUxdohVfMyWD/g=
 
 ---
 # Source: migrations/templates/migrations.yaml
@@ -39,7 +35,7 @@ spec:
       key: fqdn-uri
   dir:
     configMapRef:
-      name: migrations-700641ef
+      name: migrations-1485b210
   # La base de travail d'Atlas, vide et jetable. Son image par défaut, postgres:latest, n'est ni
   # épinglée ni signée : la prod la refuse. Atlas remplace localhost par l'adresse du pod.
   devURL: postgres://postgres@localhost:5432/postgres?sslmode=disable
