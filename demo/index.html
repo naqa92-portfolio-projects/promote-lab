@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Une même image de l'intégration à la prod - GitOps, preuve de test, canary et retour arrière">
+        <meta name="description" content="Une même image de staging à la prod - GitOps, preuve de test, canary et retour arrière">
       
       
       
@@ -748,21 +748,19 @@
 <h2 id="1-ou-en-est-chaque-environnement">1. Où en est chaque environnement<a class="headerlink" href="#1-ou-en-est-chaque-environnement" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>status
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>ENV          VERSION  DIGEST                PAGE
-integration  v3       sha256:00d9d7bae5ac   http://integration.localtest.me:8088
-staging      v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
-prod         v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
+<div class="highlight"><pre><span></span><code>ENV       VERSION  DIGEST                PAGE
+staging   v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
+prod      v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
 </code></pre></div>
-<p>Trois environnements, un seul digest : c'est la même image, octet pour octet.</p>
+<p>Le même digest des deux côtés : c'est la même image, octet pour octet.</p>
 <h2 id="2-une-version-part-en-promotion">2. Une version part en promotion<a class="headerlink" href="#2-une-version-part-en-promotion" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>release
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>   6s  build lancé
- 238s  v5 servie en intégration
  359s  v5 servie en staging
  408s  PR de prod ouverte
 </code></pre></div>
-<p>Personne n'intervient : la CI construit l'image et la propose en intégration, puis chaque test réussi fait avancer la version. L'intégration et staging passent par une PR que GitHub fusionne dès que la CI l'accepte.</p>
+<p>Personne n'intervient : la CI construit l'image et la propose en staging, par une PR que GitHub fusionne dès que le contrôle passe. Le test réussi en staging ouvre ensuite la PR de prod.</p>
 <p>La chaîne s'arrête sur une PR. Elle change la version et son digest, rien d'autre :</p>
 <p><img alt="La PR de prod, ouverte par le workflow" src="../img/pr-prod.png" /></p>
 <h2 id="3-la-mise-en-production">3. La mise en production<a class="headerlink" href="#3-la-mise-en-production" title="Permanent link">#</a></h2>
@@ -781,7 +779,7 @@ prod         v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
 <h2 id="4-une-panne-que-staging-ne-pouvait-pas-voir">4. Une panne que staging ne pouvait pas voir<a class="headerlink" href="#4-une-panne-que-staging-ne-pouvait-pas-voir" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:broken
 </code></pre></div>
-<p>La même image, avec une configuration de prod qui fait échouer 30 % des pages. Ni l'intégration ni staging n'utilisent cette configuration : leurs tests restent verts.</p>
+<p>La même image, avec une configuration de prod qui fait échouer 30 % des pages. Staging n'utilise pas cette configuration : son test reste vert.</p>
 <div class="highlight"><pre><span></span><code>  52s  PR 20 fusionnée
   58s  Paused       trafic 80/20   3 × erreur, 37 × v5
   80s  Paused       trafic 80/20   4 × erreur, 36 × v5
@@ -803,7 +801,7 @@ prod         v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>Signature de la CI sur l'image jamais testée :
   valide
-En intégration :
+En staging :
   pod/try created (server dry run)
 En prod :
   refusée : image jamais testée en staging

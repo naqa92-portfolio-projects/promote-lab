@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="One image from integration to production: GitOps, proof of testing, canary and rollback">
+        <meta name="description" content="One image from staging to production: GitOps, proof of testing, canary and rollback">
       
       
       
@@ -632,11 +632,11 @@
 
 
 <h1 id="promote-lab">promote-lab<a class="headerlink" href="#promote-lab" title="Permanent link">#</a></h1>
-<p>Development happens on the laptop and in one preview per PR. After the merge, a container image is built once, then moves from integration to staging to production without ever being rebuilt. Git says what runs where, each environment proves the version works before letting it through, and production rejects any image that has not been through staging.</p>
+<p>Development happens on the laptop and in one preview per PR. After the merge, a container image is built once, then moves from staging to production without ever being rebuilt. Git says what runs where, staging proves the version works before letting it through, and production rejects any image that has not been through staging.</p>
 <p><img alt="The production PR: one version and one digest change, nothing else" src="../img/pr-prod.png" /></p>
 <h2 id="what-the-lab-shows">What the lab shows<a class="headerlink" href="#what-the-lab-shows" title="Permanent link">#</a></h2>
 <ul>
-<li><strong>A single image</strong>: all three environments show the same digest. Only their configuration differs.</li>
+<li><strong>A single image</strong>: staging and production show the same digest. Only their configuration differs.</li>
 <li><strong>A trial before the merge</strong>: on your machine without Kubernetes, then in an <a href="development/">environment created by the PR</a>.</li>
 <li><strong>Promotion without cluster access</strong>: a test runs in the cluster and puts its result on the commit. That status triggers the next step.</li>
 <li><strong>Proof, not a promise</strong>: passing staging is signed, and Kyverno requires it at the door of production.</li>
@@ -697,7 +697,7 @@
 <p>Prerequisites: Linux or WSL2, Docker and <a href="https://www.jetify.com/devbox">devbox</a>, which provides the tools at the versions pinned in the repository. Allow 5 GB of memory and three minutes.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/naqa92-portfolio-projects/promote-lab.git
 <span class="nb">cd</span><span class="w"> </span>promote-lab
-devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>up<span class="w">       </span><span class="c1"># kind cluster, platform, integration, staging and production</span>
+devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>up<span class="w">       </span><span class="c1"># kind cluster, platform, staging and production</span>
 devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>verify<span class="w">   </span><span class="c1"># checks end to end what this documentation claims</span>
 </code></pre></div>
 <table>
@@ -709,7 +709,7 @@ devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </sp
 </thead>
 <tbody>
 <tr>
-<td><a href="http://integration.localtest.me:8088">http://integration.localtest.me:8088</a>, <a href="http://staging.localtest.me:8088">staging</a>, <a href="http://prod.localtest.me:8088">prod</a></td>
+<td><a href="http://staging.localtest.me:8088">http://staging.localtest.me:8088</a>, <a href="http://prod.localtest.me:8088">prod</a></td>
 <td>the application in each environment</td>
 </tr>
 <tr>

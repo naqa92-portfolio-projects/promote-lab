@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Une même image de l'intégration à la prod - GitOps, preuve de test, canary et retour arrière">
+        <meta name="description" content="Une même image de staging à la prod - GitOps, preuve de test, canary et retour arrière">
       
       
       
@@ -632,11 +632,11 @@
 
 
 <h1 id="promote-lab">promote-lab<a class="headerlink" href="#promote-lab" title="Permanent link">#</a></h1>
-<p>Le développement se fait sur le poste et dans une preview par PR. Après la fusion, une image de conteneur est construite une seule fois, puis passe de l'intégration à staging et à la prod sans jamais être reconstruite. Git dit ce qui tourne où, chaque environnement prouve que la version marche avant de la laisser avancer, et la prod refuse toute image qui n'est pas passée par staging.</p>
+<p>Le développement se fait sur le poste et dans une preview par PR. Après la fusion, une image de conteneur est construite une seule fois, puis passe de staging à la prod sans jamais être reconstruite. Git dit ce qui tourne où, staging prouve que la version marche avant de la laisser avancer, et la prod refuse toute image qui n'est pas passée par staging.</p>
 <p><img alt="La PR de prod : une version et un digest changent, rien d'autre" src="img/pr-prod.png" /></p>
 <h2 id="ce-que-le-lab-montre">Ce que le lab montre<a class="headerlink" href="#ce-que-le-lab-montre" title="Permanent link">#</a></h2>
 <ul>
-<li><strong>Une seule image</strong> : les trois environnements affichent le même digest. Seule leur configuration diffère.</li>
+<li><strong>Une seule image</strong> : staging et la prod affichent le même digest. Seule leur configuration diffère.</li>
 <li><strong>Un essai avant la fusion</strong> : sur le poste sans Kubernetes, puis dans un <a href="development/">environnement créé par la PR</a>.</li>
 <li><strong>Une promotion sans accès au cluster</strong> : un test tourne dans le cluster et pose son résultat sur le commit. Ce statut déclenche l'étape suivante.</li>
 <li><strong>Une preuve, pas une promesse</strong> : le passage en staging est signé, et Kyverno l'exige à l'entrée de la prod.</li>
@@ -697,7 +697,7 @@
 <p>Prérequis : Linux ou WSL2, Docker et <a href="https://www.jetify.com/devbox">devbox</a>, qui fournit les outils aux versions du dépôt. Compter 5 Go de mémoire et trois minutes.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/naqa92-portfolio-projects/promote-lab.git
 <span class="nb">cd</span><span class="w"> </span>promote-lab
-devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>up<span class="w">       </span><span class="c1"># cluster kind, plateforme, intégration, staging et prod</span>
+devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>up<span class="w">       </span><span class="c1"># cluster kind, plateforme, staging et prod</span>
 devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>verify<span class="w">   </span><span class="c1"># vérifie de bout en bout ce que cette documentation affirme</span>
 </code></pre></div>
 <table>
@@ -709,7 +709,7 @@ devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </sp
 </thead>
 <tbody>
 <tr>
-<td><a href="http://integration.localtest.me:8088">http://integration.localtest.me:8088</a>, <a href="http://staging.localtest.me:8088">staging</a>, <a href="http://prod.localtest.me:8088">prod</a></td>
+<td><a href="http://staging.localtest.me:8088">http://staging.localtest.me:8088</a>, <a href="http://prod.localtest.me:8088">prod</a></td>
 <td>l'application dans chaque environnement</td>
 </tr>
 <tr>

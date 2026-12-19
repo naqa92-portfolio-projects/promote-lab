@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Une même image de l'intégration à la prod - GitOps, preuve de test, canary et retour arrière">
+        <meta name="description" content="Une même image de staging à la prod - GitOps, preuve de test, canary et retour arrière">
       
       
       
@@ -701,12 +701,12 @@
 
 <h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">#</a></h1>
 <pre class="mermaid"><code>flowchart LR
-  CI["&lt;b&gt;CI&lt;/b&gt;&lt;br/&gt;build, scan&lt;br/&gt;signature"] --&gt;|digest| D["&lt;b&gt;intégration&lt;/b&gt;&lt;br/&gt;test"]
-  D --&gt;|"test réussi"| S["&lt;b&gt;staging&lt;/b&gt;&lt;br/&gt;test"]
+  W["&lt;b&gt;PR&lt;/b&gt;&lt;br/&gt;preview éphémère"] --&gt;|fusion| CI["&lt;b&gt;CI&lt;/b&gt;&lt;br/&gt;build, scan&lt;br/&gt;signature"]
+  CI --&gt;|digest| S["&lt;b&gt;staging&lt;/b&gt;&lt;br/&gt;test"]
   S --&gt;|"test réussi&lt;br/&gt;attestation"| PR{{"&lt;b&gt;PR&lt;/b&gt;&lt;br/&gt;fusion"}}
   PR --&gt; K{{"&lt;b&gt;Kyverno&lt;/b&gt;&lt;br/&gt;admission"}}
   K --&gt; P["&lt;b&gt;prod&lt;/b&gt;&lt;br/&gt;canary"]</code></pre>
-<p>Chaque passage est une PR dans <code>promote-lab</code> : l'intégration et staging fusionnent seuls une fois la CI passée, la prod attend une personne. Argo CD applique le commit, puis le cluster y répond par un statut.</p>
+<p>Chaque passage est une PR dans <code>promote-lab</code> : staging fusionne seul une fois la CI passée, la prod attend une personne. Argo CD applique le commit, puis le cluster y répond par un statut.</p>
 <h2 id="deux-depots">Deux dépôts<a class="headerlink" href="#deux-depots" title="Permanent link">#</a></h2>
 <table>
 <thead>
@@ -720,7 +720,7 @@
 <tr>
 <td><code>promote-lab-app</code></td>
 <td>le code, son Dockerfile, sa CI</td>
-<td>son image, et une branche de <code>promote-lab</code> pour proposer une version en intégration</td>
+<td>son image, et une branche de <code>promote-lab</code> pour proposer une version en staging</td>
 </tr>
 <tr>
 <td><code>promote-lab</code></td>
@@ -748,20 +748,19 @@
 </tr>
 <tr>
 <td><code>deploy/&lt;env&gt;/app.yaml</code></td>
-<td>le YAML final, seul dossier lu par Argo CD pour ces trois environnements</td>
+<td>le YAML final, seul dossier lu par Argo CD pour staging et la prod</td>
 </tr>
 </tbody>
 </table>
-<p>Promouvoir, c'est recopier <code>releases/&lt;env&gt;.yaml</code> dans l'environnement suivant et refaire le rendu. Un changement du chart suit le même chemin : l'intégration l'applique aussitôt, staging et la prod à leur prochaine promotion. La CI refuse un <code>deploy/</code> qui ne correspond pas au rendu.</p>
+<p>Promouvoir, c'est recopier la version de staging en prod et refaire le rendu. Un changement du chart suit le même chemin : staging l'applique aussitôt, la prod à sa prochaine promotion. La CI refuse un <code>deploy/</code> qui ne correspond pas au rendu.</p>
 <h2 id="le-parcours-dune-version">Le parcours d'une version<a class="headerlink" href="#le-parcours-dune-version" title="Permanent link">#</a></h2>
 <ol>
-<li><strong>Build</strong> : la CI de l'application teste, construit, scanne, pousse et signe l'image, puis propose son digest en intégration par une PR, fusionnée dès que la CI passe.</li>
-<li><strong>Intégration</strong> : Argo CD applique le changement. Un Job attend que la bonne version réponde, charge vingt pages, puis pose le statut <code>integration/smoke</code> sur le commit déployé.</li>
-<li><strong>Staging</strong> : le statut déclenche <code>promote.yml</code>, qui propose la même version en staging, de la même façon. Le même test pose <code>staging/smoke</code>.</li>
-<li><strong>Preuve</strong> : <code>promote.yml</code> signe une attestation « testée en staging » pour ce digest et ouvre la PR de prod.</li>
+<li><strong>Build</strong> : la CI de l'application teste, construit, scanne, pousse et signe l'image, puis propose son digest en staging par une PR, fusionnée dès que la CI passe.</li>
+<li><strong>Staging</strong> : Argo CD applique le changement. Un Job attend que la bonne version réponde, charge vingt pages, puis pose le statut <code>staging/smoke</code> sur le commit déployé.</li>
+<li><strong>Preuve</strong> : le statut déclenche <code>promote.yml</code>, qui signe une attestation « testée en staging » pour ce digest et ouvre la PR de prod.</li>
 <li><strong>Prod</strong> : une personne approuve et fusionne. Kyverno vérifie la signature et l'attestation, puis le canary commence.</li>
 </ol>
-<p>Si l'intégration a changé entre le test et la promotion, rien n'avance : le commit plus récent a son propre test.</p>
+<p>Si staging a changé entre le test et la promotion, rien n'avance : le commit plus récent a son propre test.</p>
 <p>Avant tout cela, une PR de l'application peut recevoir son propre environnement : voir <a href="../development/">Avant la fusion</a>.</p>
 <h2 id="le-canary">Le canary<a class="headerlink" href="#le-canary" title="Permanent link">#</a></h2>
 <table>
@@ -804,12 +803,12 @@
 <tr>
 <td>CI de l'application</td>
 <td>deploy key sur <code>promote-lab</code>, sans accès à <code>main</code></td>
-<td>proposer la version d'intégration</td>
+<td>proposer la version de staging</td>
 </tr>
 <tr>
 <td><code>promote.yml</code></td>
 <td>deploy key sans accès à <code>main</code>, jeton du workflow</td>
-<td>ouvrir les PR, fusionner l'intégration et staging, signer l'attestation</td>
+<td>ouvrir les PR, fusionner staging, signer l'attestation</td>
 </tr>
 <tr>
 <td>Test dans le cluster</td>
@@ -840,7 +839,7 @@
 <tbody>
 <tr>
 <td>Une deploy key est volée</td>
-<td>rien sans approbation : <code>main</code> n'a aucune exemption, et <code>CODEOWNERS</code> exige une personne pour tout ce qui n'est pas une nouvelle version en intégration ou en staging</td>
+<td>rien sans approbation : <code>main</code> n'a aucune exemption, et <code>CODEOWNERS</code> exige une personne pour tout ce qui n'est pas une nouvelle version en staging</td>
 </tr>
 <tr>
 <td>Le jeton de statut est volé</td>
@@ -856,7 +855,7 @@
 </tr>
 <tr>
 <td>GitHub est injoignable</td>
-<td>les promotions attendent, les trois environnements continuent de tourner</td>
+<td>les promotions attendent, staging et la prod continuent de tourner</td>
 </tr>
 </tbody>
 </table>

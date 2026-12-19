@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="One image from integration to production: GitOps, proof of testing, canary and rollback">
+        <meta name="description" content="One image from staging to production: GitOps, proof of testing, canary and rollback">
       
       
       
@@ -703,8 +703,8 @@
 <p><img alt="A preview, with the PR number and its commit" src="../../img/preview.png" /></p>
 <p>A preview cannot go any further:</p>
 <ul>
-<li><strong>Its Argo CD project only reaches <code>pr-*</code> namespaces</strong>, never integration, staging or production.</li>
-<li><strong>Its image is only for trying things out</strong>: unsigned, so Kyverno refuses it in production. The one that goes from integration to production is built once, after the merge.</li>
+<li><strong>Its Argo CD project only reaches <code>pr-*</code> namespaces</strong>, never staging or production.</li>
+<li><strong>Its image is only for trying things out</strong>: unsigned, so Kyverno refuses it in production. The one that goes from staging to production is built once, after the merge.</li>
 <li><strong>A PR from a fork does not get one</strong>: CI does not publish an image for unknown code.</li>
 </ul>
 <h2 id="showing-it-to-someone">Showing it to someone<a class="headerlink" href="#showing-it-to-someone" title="Permanent link">#</a></h2>
