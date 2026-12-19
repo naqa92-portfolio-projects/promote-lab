@@ -4,13 +4,13 @@ Chaque choix est donné avec ce qu'il coûte et ce qui le ferait changer. Ce qui
 
 ## Construire une fois, promouvoir un digest
 
-Reconstruire pour chaque environnement donne trois images différentes : une dépendance a pu changer entre-temps, et ce qui a été testé n'est plus ce qui est livré. Ici la CI construit une fois, et chaque environnement désigne l'image par son digest, que personne ne peut déplacer. Un tag, lui, peut être réécrit.
+Reconstruire pour chaque environnement donne des images différentes : une dépendance a pu changer entre-temps, et ce qui a été testé n'est plus ce qui est livré. Ici la CI construit une fois, et chaque environnement désigne l'image par son digest, que personne ne peut déplacer. Un tag, lui, peut être réécrit.
 
 **Ce que ça coûte** : rien de propre à un environnement ne peut entrer dans l'image. Toute différence passe par la configuration.
 
 ## Un dépôt pour l'application, un pour le déploiement
 
-La CI de l'application ne peut faire qu'une chose ailleurs : proposer une version en intégration. L'historique du second dépôt se lit comme un journal des mises en production, sans commits de code au milieu, et un changement de configuration ne reconstruit pas l'image.
+La CI de l'application ne peut faire qu'une chose ailleurs : proposer une version en staging. L'historique du second dépôt se lit comme un journal des mises en production, sans commits de code au milieu, et un changement de configuration ne reconstruit pas l'image.
 
 **Ce que ça coûte** : une évolution qui touche le code et sa configuration demande deux PR.
 
@@ -18,9 +18,9 @@ La CI de l'application ne peut faire qu'une chose ailleurs : proposer une versio
 
 Une branche par environnement oblige à fusionner, avec ses conflits et ses oublis. Avec un dossier par environnement sur `main`, comparer staging et la prod revient à comparer deux fichiers.
 
-Les droits suivent les dossiers : `CODEOWNERS` laisse une nouvelle version avancer seule en intégration et en staging, et exige une approbation pour tout le reste.
+Les droits suivent les dossiers : `CODEOWNERS` laisse une nouvelle version avancer seule en staging, et exige une approbation pour tout le reste.
 
-**Ce que ça coûte** : le même YAML existe en trois exemplaires, un par environnement. Il est généré, jamais recopié à la main.
+**Ce que ça coûte** : le même YAML existe une fois par environnement. Il est généré, jamais recopié à la main.
 
 ## Le YAML final dans Git
 
@@ -47,17 +47,17 @@ Le test tourne dans le cluster, là où l'application est joignable, et pose son
 
 Le plus simple serait d'exempter les deploy keys de la règle de `main`. Une clé volée suffirait alors pour écrire en prod. Ici personne n'est exempté : la CI pousse une branche, GitHub en fait une PR et la fusionne quand le contrôle passe. L'administrateur, seul mainteneur ici, peut fusionner sa propre PR sans seconde approbation, jamais sans le contrôle.
 
-**Ce que ça coûte** : trois PR par version, et une trentaine de secondes par environnement.
+**Ce que ça coûte** : deux PR par version, et une trentaine de secondes par environnement.
 
-## Integration plutôt que dev
+## Pas d'environnement de développement permanent
 
-Le développement se fait avant la fusion, sur le poste et dans la preview de la PR. Le premier environnement partagé a un autre rôle, son nom le dit : vérifier `main` une fois tous les changements réunis, avec l'image qui ira en prod. Une preview ne montre ni l'un ni l'autre : elle teste une PR seule, avec une image à part.
+Le développement a lieu avant la fusion : sur le poste, puis dans la preview de la PR, qui disparaît avec elle. Après la fusion, l'image candidate va droit en staging. Un environnement d'intégration permanent entre les deux rejouerait le même test sur la même image, quatre minutes plus tôt : staging reçoit déjà tous les changements réunis, et sa base a déjà un passé.
 
-**Ce que ça coûte** : quatre minutes de plus par version. Une équipe seule, avec de bonnes previews, peut s'en passer et laisser ce rôle à staging ; l'environnement devient utile quand staging doit rester stable pour une recette ou pour d'autres équipes.
+**Ce que ça coûte** : une mauvaise version bloque staging. Avec plusieurs équipes ou plusieurs services, ou si staging doit rester stable pour une recette, une intégration permanente redevient utile : un dossier et une étape de promotion de plus.
 
-## L'intégration et staging seuls, la prod par une personne
+## Staging seul, la prod par une personne
 
-L'intégration et staging avancent dès que le test passe : attendre une validation n'y apprendrait rien. La prod demande une approbation, parce que le moment d'une mise en production est une décision, pas un résultat de test.
+Staging avance dès que la CI passe : attendre une validation n'y apprendrait rien. La prod demande une approbation, parce que le moment d'une mise en production est une décision, pas un résultat de test.
 
 **Ce que ça coûte** : la prod prend du retard si personne ne fusionne. Avec une bonne couverture de tests et un canary éprouvé, cette étape peut disparaître.
 
@@ -104,7 +104,7 @@ Un environnement par PR permet d'essayer un changement avant de le fusionner. Il
 
 **Ce que ça coûte** : une lecture de GitHub toutes les 30 secondes. Un webhook la remplace quand GitHub peut joindre Argo CD.
 
-## Trois namespaces, un cluster
+## Un seul cluster
 
 Un choix de lab : tout tient sur un portable et démarre en moins de trois minutes. Le sujet est le parcours d'une version, et il serait le même avec un cluster par environnement.
 

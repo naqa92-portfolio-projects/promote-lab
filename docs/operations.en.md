@@ -14,7 +14,7 @@ The old image is already attested, so it is accepted. Argo Rollouts recognises a
 
 ## Production needs a fix now
 
-The fix takes the same path as everything else: integration, staging, then the production PR. There is no shortcut, because a shortcut would also let an untested image through. The fastest option is still to roll back first, then fix without pressure.
+The fix takes the same path as everything else: staging, then the production PR. There is no shortcut, because a shortcut would also let an untested image through. The fastest option is still to roll back first, then fix without pressure.
 
 This requires two habits:
 
@@ -25,7 +25,7 @@ This requires two habits:
 
 | Symptom | Where to look |
 |---|---|
-| Red `integration/smoke` or `staging/smoke` status on the commit | `kubectl -n integration logs -l job-name --tail=20` |
+| Red `staging/smoke` status on the commit | `kubectl -n staging logs -l job-name --tail=20` |
 | Nothing moves, no status, no preview | the `GITHUB_STATUS_TOKEN` token is missing or expired: `task token` |
 | The preview does not answer | `kubectl -n pr-<n> get pods`: `ImagePullBackOff` until the PR's CI has published the image |
 | The production PR does not open | the Actions tab, `promote` workflow |

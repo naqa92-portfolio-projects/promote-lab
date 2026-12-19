@@ -42,8 +42,8 @@ La page affiche le commit de la PR, et sa couleur change avec lui :
 
 Une preview ne peut pas aller plus loin :
 
-- **Son projet Argo CD n'atteint que les namespaces `pr-*`**, jamais l'intégration, staging ni la prod.
-- **Son image ne sert qu'à l'essai** : non signée, donc refusée en prod par Kyverno. Celle qui passe de l'intégration à la prod est construite une seule fois, après la fusion.
+- **Son projet Argo CD n'atteint que les namespaces `pr-*`**, jamais staging ni la prod.
+- **Son image ne sert qu'à l'essai** : non signée, donc refusée en prod par Kyverno. Celle qui passe de staging à la prod est construite une seule fois, après la fusion.
 - **Une PR de fork n'en reçoit pas** : la CI ne publie pas d'image pour un code inconnu.
 
 ## La montrer à quelqu'un

@@ -1,5 +1,5 @@
-# Le cluster pose « integration/smoke » ou « staging/smoke » sur un commit ; chaque succès pousse la version
-# dans une branche promote/<env>, qui devient une PR. Personne n'écrit sur main, ces jobs compris.
+# Le cluster pose « staging/smoke » sur un commit ; un succès pousse la version dans la branche
+# promote/prod. Toute branche promote/<env> devient une PR : personne n'écrit sur main, ces jobs compris.
 name: promote
 run-name: ${{ github.event.context || github.ref_name }}${{ github.event.state && format(' · {0}', github.event.state) }}
 
@@ -11,38 +11,6 @@ on:
 permissions: {}
 
 jobs:
-  staging:
-    if: github.event.context == 'integration/smoke' && github.event.state == 'success' && github.event.sender.login == 'naqa92'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    concurrency: promote-staging
-    permissions: {}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          fetch-depth: 0
-          ssh-key: ${{ secrets.PROMOTE_DEPLOY_KEY }}
-          persist-credentials: true # zizmor: ignore[artipacked] le job pousse avec cette clé
-
-      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
-        with:
-          devbox-version: 0.23.0
-          enable-cache: true
-
-      - name: Write the tested version in staging
-        env:
-          TESTED: ${{ github.event.sha }}
-        run: |
-          devbox run -q -- ./scripts/promote.sh integration staging "$TESTED"
-          git add releases deploy
-          git diff --cached --quiet && exit 0
-          version="$(devbox run -q -- yq .version releases/staging.yaml)"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --quiet -m "staging: $version"
-          git push --force origin HEAD:refs/heads/promote/staging
-
   prod:
     if: github.event.context == 'staging/smoke' && github.event.state == 'success' && github.event.sender.login == 'naqa92'
     runs-on: ubuntu-latest
@@ -116,10 +84,10 @@ jobs:
     timeout-minutes: 5
     concurrency: ${{ github.ref }}
     permissions:
-      contents: write # fusion automatique de l'intégration et de staging
+      contents: write # fusion automatique de staging
       pull-requests: write
     steps:
-      - name: Open the pull request, merge integration and staging once checked
+      - name: Open the pull request, merge staging once checked
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

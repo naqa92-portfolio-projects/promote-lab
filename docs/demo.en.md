@@ -9,13 +9,12 @@ devbox run -- task status
 ```
 
 ```text
-ENV          VERSION  DIGEST                PAGE
-integration  v3       sha256:00d9d7bae5ac   http://integration.localtest.me:8088
-staging      v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
-prod         v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
+ENV       VERSION  DIGEST                PAGE
+staging   v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
+prod      v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
 ```
 
-Three environments, a single digest: it is the same image, byte for byte.
+The same digest on both sides: it is the same image, byte for byte.
 
 ## 2. A version sets off
 
@@ -25,12 +24,11 @@ devbox run -- task release
 
 ```text
    6s  build lancé
- 238s  v5 servie en intégration
  359s  v5 servie en staging
  408s  PR de prod ouverte
 ```
 
-Nobody steps in: CI builds the image and proposes it for integration, then each passing test moves the version forward. Integration and staging go through a PR that GitHub merges as soon as CI accepts it.
+Nobody steps in: CI builds the image and proposes it for staging, in a PR that GitHub merges as soon as the check passes. Once the test passes in staging, the production PR opens.
 
 The chain stops at a PR. It changes the version and its digest, nothing else:
 
@@ -63,7 +61,7 @@ The announced split is the one users really see. At the end, v5 becomes the stab
 devbox run -- task demo:broken
 ```
 
-The same image, with a production configuration that makes 30% of pages fail. Neither integration nor staging uses that configuration: their tests stay green.
+The same image, with a production configuration that makes 30% of pages fail. Staging does not use that configuration: its test stays green.
 
 ```text
   52s  PR 20 fusionnée
@@ -100,7 +98,7 @@ devbox run -- task demo:untested
 ```text
 Signature de la CI sur l'image jamais testée :
   valide
-En intégration :
+En staging :
   pod/try created (server dry run)
 En prod :
   refusée : image jamais testée en staging

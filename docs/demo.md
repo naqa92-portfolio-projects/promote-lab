@@ -9,13 +9,12 @@ devbox run -- task status
 ```
 
 ```text
-ENV          VERSION  DIGEST                PAGE
-integration  v3       sha256:00d9d7bae5ac   http://integration.localtest.me:8088
-staging      v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
-prod         v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
+ENV       VERSION  DIGEST                PAGE
+staging   v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
+prod      v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
 ```
 
-Trois environnements, un seul digest : c'est la même image, octet pour octet.
+Le même digest des deux côtés : c'est la même image, octet pour octet.
 
 ## 2. Une version part en promotion
 
@@ -25,12 +24,11 @@ devbox run -- task release
 
 ```text
    6s  build lancé
- 238s  v5 servie en intégration
  359s  v5 servie en staging
  408s  PR de prod ouverte
 ```
 
-Personne n'intervient : la CI construit l'image et la propose en intégration, puis chaque test réussi fait avancer la version. L'intégration et staging passent par une PR que GitHub fusionne dès que la CI l'accepte.
+Personne n'intervient : la CI construit l'image et la propose en staging, par une PR que GitHub fusionne dès que le contrôle passe. Le test réussi en staging ouvre ensuite la PR de prod.
 
 La chaîne s'arrête sur une PR. Elle change la version et son digest, rien d'autre :
 
@@ -63,7 +61,7 @@ Le partage annoncé est bien celui que voient les utilisateurs. À la fin, v5 de
 devbox run -- task demo:broken
 ```
 
-La même image, avec une configuration de prod qui fait échouer 30 % des pages. Ni l'intégration ni staging n'utilisent cette configuration : leurs tests restent verts.
+La même image, avec une configuration de prod qui fait échouer 30 % des pages. Staging n'utilise pas cette configuration : son test reste vert.
 
 ```text
   52s  PR 20 fusionnée
@@ -100,7 +98,7 @@ devbox run -- task demo:untested
 ```text
 Signature de la CI sur l'image jamais testée :
   valide
-En intégration :
+En staging :
   pod/try created (server dry run)
 En prod :
   refusée : image jamais testée en staging

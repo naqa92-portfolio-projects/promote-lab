@@ -1,6 +1,4 @@
-# Tout changement demande une approbation, sauf une nouvelle version en intégration ou en staging.
+# Tout changement demande une approbation, sauf une nouvelle version en staging.
 * @naqa92
-/releases/integration.yaml
 /releases/staging.yaml
-/deploy/integration/
 /deploy/staging/

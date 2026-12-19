@@ -14,7 +14,7 @@ L'ancienne image est déjà attestée, donc acceptée. Argo Rollouts reconnaît 
 
 ## Il faut corriger la prod maintenant
 
-Le correctif prend le même chemin que le reste : intégration, staging, puis la PR de prod. Il n'y a pas de raccourci, parce qu'un raccourci serait aussi celui d'une image non testée. Le plus rapide reste de revenir en arrière d'abord, puis de corriger sans urgence.
+Le correctif prend le même chemin que le reste : staging, puis la PR de prod. Il n'y a pas de raccourci, parce qu'un raccourci serait aussi celui d'une image non testée. Le plus rapide reste de revenir en arrière d'abord, puis de corriger sans urgence.
 
 Cela demande deux habitudes :
 
@@ -25,7 +25,7 @@ Cela demande deux habitudes :
 
 | Symptôme | Où regarder |
 |---|---|
-| Statut `integration/smoke` ou `staging/smoke` rouge sur le commit | `kubectl -n integration logs -l job-name --tail=20` |
+| Statut `staging/smoke` rouge sur le commit | `kubectl -n staging logs -l job-name --tail=20` |
 | Rien n'avance, aucun statut, aucune preview | le jeton `GITHUB_STATUS_TOKEN` manque ou a expiré : `task token` |
 | La preview ne répond pas | `kubectl -n pr-<n> get pods` : `ImagePullBackOff` tant que la CI de la PR n'a pas publié l'image |
 | La PR de prod ne s'ouvre pas | l'onglet Actions, workflow `promote` |
