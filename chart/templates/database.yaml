@@ -1,0 +1,22 @@
+# Argo CD ne supprime jamais la base d'un environnement, même si ce manifeste quitte Git.
+# Celle d'une preview part avec son namespace.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: db
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+    {{- if not .Values.previewTag }}
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    {{- end }}
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie@sha256:bd26815770c863bc4b93365fa90a978b7c82003e4795bd371250cecc5de6637b
+  storage:
+    size: 1Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi

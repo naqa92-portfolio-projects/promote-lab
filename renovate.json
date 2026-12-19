@@ -126,6 +126,42 @@
       "registryUrlTemplate": "https://kyverno.github.io/kyverno"
     },
     {
+      "description": "Chart cloudnative-pg installé par task platform",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "CNPG_VERSION: '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "cloudnative-pg",
+      "datasourceTemplate": "helm",
+      "registryUrlTemplate": "https://cloudnative-pg.github.io/charts"
+    },
+    {
+      "description": "Chart atlas-operator installé par task platform",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Taskfile\\.yaml$/"
+      ],
+      "matchStrings": [
+        "ATLAS_VERSION: '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "ghcr.io/ariga/charts/atlas-operator",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "PostgreSQL des environnements",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^chart/templates/database\\.yaml$/"
+      ],
+      "matchStrings": [
+        "imageName: (?<depName>ghcr\\.io/cloudnative-pg/postgresql):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
       "description": "CRD Gateway API",
       "customType": "regex",
       "managerFilePatterns": [

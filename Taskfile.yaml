@@ -18,6 +18,8 @@ vars:
   ROLLOUTS_VERSION: '2.44.1'
   VICTORIA_METRICS_VERSION: '0.53.0'
   KYVERNO_VERSION: '3.10.0'
+  CNPG_VERSION: '0.30.0'
+  ATLAS_VERSION: '0.10.0'
 
 tasks:
   up:
@@ -36,7 +38,7 @@ tasks:
       - kind create cluster --config kind/cluster.yaml --wait 120s
 
   platform:
-    desc: Traefik, Argo CD, Argo Rollouts, VictoriaMetrics et Kyverno
+    desc: Traefik, Argo CD, Argo Rollouts, VictoriaMetrics, Kyverno, CloudNativePG et Atlas Operator
     cmds:
       # Avant les contrôleurs qui les lisent : ils ne découvrent pas une CRD posée après leur démarrage.
       - kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/{{.GATEWAY_API_VERSION}}/standard-install.yaml
@@ -56,12 +58,16 @@ tasks:
         vars: { NAME: vm, CHART: victoria-metrics-single, REPO: 'https://victoriametrics.github.io/helm-charts', VERSION: '{{.VICTORIA_METRICS_VERSION}}', NS: metrics, VALUES: victoria-metrics }
       - task: chart
         vars: { NAME: kyverno, CHART: kyverno, REPO: 'https://kyverno.github.io/kyverno', VERSION: '{{.KYVERNO_VERSION}}', NS: kyverno, VALUES: kyverno }
+      - task: chart
+        vars: { NAME: cnpg, CHART: cloudnative-pg, REPO: 'https://cloudnative-pg.github.io/charts', VERSION: '{{.CNPG_VERSION}}', NS: cnpg-system, VALUES: cloudnative-pg }
+      - task: chart
+        vars: { NAME: atlas-operator, CHART: 'oci://ghcr.io/ariga/charts/atlas-operator', VERSION: '{{.ATLAS_VERSION}}', NS: atlas-operator, VALUES: atlas-operator }
 
   chart:
     internal: true
     label: 'chart {{.NAME}}'
     cmds:
-      - helm upgrade --install {{.NAME}} {{.CHART}} --repo {{.REPO}} --version {{.VERSION}} --namespace {{.NS}} --create-namespace -f helm/{{.VALUES}}.yaml --wait --timeout 5m > /dev/null
+      - helm upgrade --install {{.NAME}} {{.CHART}} {{if .REPO}}--repo {{.REPO}} {{end}}--version {{.VERSION}} --namespace {{.NS}} --create-namespace -f helm/{{.VALUES}}.yaml --wait --timeout 5m > /dev/null
 
   environments:
     desc: Policy de prod, droits du smoke test, intégration, staging et prod lus depuis Git, trafic simulé

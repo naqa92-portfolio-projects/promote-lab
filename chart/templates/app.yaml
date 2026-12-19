@@ -37,6 +37,11 @@ spec:
               value: {{ .Values.digest | default .Values.previewTag }}
             - name: FAILURE_RATE
               value: {{ .Values.failureRate | quote }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-app
+                  key: uri
           ports:
             - containerPort: 8080
           readinessProbe:
