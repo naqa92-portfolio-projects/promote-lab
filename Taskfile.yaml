@@ -133,11 +133,12 @@ tasks:
     cmds: [./scripts/demo.sh no-kyverno]
 
   check:
-    desc: Rendu du chart, secrets, workflows (ce que la CI exige)
+    desc: Rendu du chart, migrations, secrets, workflows (ce que la CI exige)
     vars:
       BASE: '{{.BASE | default "origin/main"}}'
     cmds:
       - ./scripts/check-render.sh {{.BASE}}
+      - ./scripts/check-migrations.sh
       - gitleaks git --no-banner --redact
       - zizmor --offline .
 
