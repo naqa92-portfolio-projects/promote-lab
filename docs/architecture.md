@@ -9,13 +9,13 @@ flowchart LR
   K --> P["<b>prod</b><br/>canary"]
 ```
 
-Chaque passage est un commit dans `promote-lab`. Argo CD l'applique, puis le cluster répond par un statut sur ce commit.
+Chaque passage est une PR dans `promote-lab` : dev et staging fusionnent seuls une fois la CI passée, la prod attend une personne. Argo CD applique le commit, puis le cluster y répond par un statut.
 
 ## Deux dépôts
 
 | Dépôt | Contenu | Ce qu'il peut écrire |
 |---|---|---|
-| `promote-lab-app` | le code, son Dockerfile, sa CI | son image, et la version de dev dans `promote-lab` |
+| `promote-lab-app` | le code, son Dockerfile, sa CI | son image, et une branche de `promote-lab` pour proposer une version en dev |
 | `promote-lab` | le chart, les versions déployées, les workflows de promotion | ses propres fichiers et ses attestations, jamais l'image |
 
 ## Ce que contient Git
@@ -30,11 +30,11 @@ Promouvoir, c'est recopier `releases/<env>.yaml` dans l'environnement suivant et
 
 ## Le parcours d'une version
 
-1. **Build** : la CI de l'application teste, construit, scanne, pousse et signe l'image, puis écrit son digest dans dev.
+1. **Build** : la CI de l'application teste, construit, scanne, pousse et signe l'image, puis propose son digest en dev par une PR, fusionnée dès que la CI passe.
 2. **Dev** : Argo CD applique le changement. Un Job attend que la bonne version réponde, charge vingt pages, puis pose le statut `dev/smoke` sur le commit déployé.
-3. **Staging** : le statut déclenche `promote.yml`, qui écrit la même version dans staging. Le même test pose `staging/smoke`.
+3. **Staging** : le statut déclenche `promote.yml`, qui propose la même version en staging, de la même façon. Le même test pose `staging/smoke`.
 4. **Preuve** : `promote.yml` signe une attestation « testée en staging » pour ce digest et ouvre la PR de prod.
-5. **Prod** : une personne relit et fusionne. Kyverno vérifie la signature et l'attestation, puis le canary commence.
+5. **Prod** : une personne approuve et fusionne. Kyverno vérifie la signature et l'attestation, puis le canary commence.
 
 Si dev a changé entre le test et la promotion, rien n'avance : le commit plus récent a son propre test.
 
@@ -53,18 +53,20 @@ Au-delà de 5 % d'erreurs, ou sans mesure, tout le trafic revient à l'ancienne 
 
 | Identité | Droit | Sert à |
 |---|---|---|
-| CI de l'application | deploy key sur `promote-lab` | écrire la version de dev |
-| `promote.yml` | deploy key, jeton du workflow | écrire staging, ouvrir la PR de prod, signer l'attestation |
+| CI de l'application | deploy key sur `promote-lab`, sans accès à `main` | proposer la version de dev |
+| `promote.yml` | deploy key sans accès à `main`, jeton du workflow | ouvrir les PR, fusionner dev et staging, signer l'attestation |
 | Test dans le cluster | jeton limité aux statuts de commit | dire qu'un environnement marche |
 | Argo CD | aucun, le dépôt est public | lire Git |
-| Personnes | PR contrôlée, pas de push sur `main` | mettre en prod, changer la configuration |
+| Personnes | PR contrôlée et approuvée, pas de push sur `main` | mettre en prod, changer la configuration |
 
 Aucun workflow n'a d'accès au cluster : c'est lui qui lit Git et qui appelle GitHub.
 
-## Les limites
+## Si une pièce tombe ou fuit
 
-- **Les deploy keys contournent la règle de `main`** : qui en vole une peut écrire dans Git sans PR. Kyverno refuserait encore une image non testée, pas un changement de configuration.
-- **Le statut de commit déclenche l'attestation** : qui peut poser un statut sur `promote-lab` peut faire passer une version de dev pour testée.
-- **Un seul cluster** : dev, staging et la prod partagent le même plan de contrôle. Une panne du cluster les touche tous.
-- **L'admission dépend de Sigstore et de GHCR** : s'ils sont injoignables, aucun nouveau pod n'entre en prod. Les pods en place continuent de tourner.
-- **Arrêter Kyverno ouvre la prod** : réduit à zéro réplique, il retire ses propres webhooks, et toute image passe jusqu'à son retour. S'il plante, au contraire, aucun pod n'entre.
+| Ce qui arrive | Ce que ça donne en prod |
+|---|---|
+| Une deploy key est volée | rien sans approbation : `main` n'a aucune exemption, et `CODEOWNERS` exige une personne pour tout ce qui n'est pas une nouvelle version en dev ou en staging |
+| Le jeton de statut est volé | au pire, une version de staging est attestée sans son test ; elle attend encore l'approbation de la PR, puis le canary |
+| Kyverno est arrêté ou plante | aucun nouveau pod n'entre : l'API server les refuse lui-même. L'application continue de répondre, et l'admission reprend seule 40 s après le retour de Kyverno |
+| Sigstore est injoignable | rien : Kyverno vérifie les signatures avec les clés publiques qu'il a déjà. S'il redémarre pendant la panne, la prod se ferme jusqu'au retour de Sigstore |
+| GitHub est injoignable | les promotions attendent, les trois environnements continuent de tourner |

@@ -10,9 +10,11 @@ Une image de conteneur construite une seule fois passe de dev à staging puis à
 |---|---|
 | Image | construite, scannée (Grype) et signée (cosign) une fois, par la CI de [promote-lab-app](https://github.com/naqa92-portfolio-projects/promote-lab-app) |
 | Déploiement | Argo CD lit le YAML final de `deploy/<env>` |
-| Promotion | un test dans le cluster pose un statut de commit, qui déclenche l'étape suivante ; la prod passe par une PR |
-| Admission | Kyverno exige la signature de la CI et l'attestation « testée en staging » |
+| Promotion | un test dans le cluster pose un statut de commit, qui déclenche l'étape suivante ; la prod demande une approbation |
+| Admission | Kyverno exige la signature de la CI et l'attestation « testée en staging » ; sans lui, la prod se ferme |
 | Mise en prod | canary Argo Rollouts, trafic partagé par Traefik (Gateway API), retour automatique si les erreurs montent |
+
+Mesuré : 6 min 48 du build à la PR de prod sans intervention, une version qui échoue retirée seule en 37 s, un retour arrière en 11 s.
 
 ```bash
 devbox run -- task up              # cluster kind, plateforme, dev, staging et prod

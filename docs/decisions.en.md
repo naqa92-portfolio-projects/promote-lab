@@ -10,15 +10,17 @@ Rebuilding for each environment gives three different images: a dependency may h
 
 ## One repository for the application, one for deployment
 
-The application's CI can write only one thing elsewhere: the dev version. The second repository's history reads like a release log, with no code commits in between, and a configuration change does not rebuild the image.
+The application's CI can do only one thing elsewhere: propose a version for dev. The second repository's history reads like a release log, with no code commits in between, and a configuration change does not rebuild the image.
 
-**What it costs**: a change that touches both code and its configuration takes two PRs. For a small team with one service, a single repository is a sound choice.
+**What it costs**: a change that touches both code and its configuration takes two PRs.
 
 ## Folders, not branches
 
 One branch per environment means merging, with its conflicts and omissions. With one folder per environment on `main`, comparing staging and production means comparing two files.
 
-**What it costs**: whoever can merge to `main` can touch every environment. If permissions must differ, `CODEOWNERS` requires a review per folder.
+Permissions follow the folders: `CODEOWNERS` lets a new version move on its own in dev and staging, and requires an approval for everything else.
+
+**What it costs**: the same YAML exists three times, once per environment. It is generated, never copied by hand.
 
 ## The final YAML in Git
 
@@ -39,9 +41,15 @@ The test runs in the cluster, where the application is reachable, and puts its r
 
 **What it costs**: a token in the cluster, limited to the statuses of one repository, and about 150 lines of workflow to maintain. Beyond a few services, Kargo becomes the better choice.
 
+## PRs, even for robots
+
+The simplest way would be to exempt deploy keys from the `main` rule. One stolen key would then be enough to write to production. Here nobody is exempt: CI pushes a branch, GitHub turns it into a PR and merges it when the check passes. The administrator, the only maintainer here, can merge their own PR without a second approval, never without the check.
+
+**What it costs**: three PRs per version, and about thirty seconds per environment.
+
 ## Dev and staging on their own, production by a person
 
-Dev and staging move as soon as the test passes: waiting for an approval would teach nothing. Production requires a merge, because when to release is a decision, not a test result.
+Dev and staging move as soon as the test passes: waiting for an approval would teach nothing. Production requires an approval, because when to release is a decision, not a test result.
 
 **What it costs**: production falls behind if nobody merges. With good test coverage and a proven canary, this step can go.
 
@@ -51,7 +59,9 @@ The signature says that CI built the image. It does not say it was tested: an im
 
 The attestation lives in a package of the deployment repository. The repository that promotes therefore has no write access to the image.
 
-**What it costs**: Kyverno, and a dependency on Sigstore and GHCR when production pods start.
+An admission check is only worth something while it is there. When Kyverno is stopped, it removes its webhooks and nothing filters any more. A `ValidatingAdmissionPolicy`, run by the API server itself, therefore rejects every production pod while Kyverno is not checking.
+
+**What it costs**: Kyverno becomes necessary to start a pod in production. In a real production it runs with three replicas.
 
 ## A canary with real traffic splitting
 
@@ -59,25 +69,25 @@ Without routing, Argo Rollouts approximates 20% by starting one pod in five. The
 
 The split goes through Gateway API, the Kubernetes standard, not through Traefik's own resources. Changing the gateway would only affect the measurement query.
 
-**What it costs**: a controller, a plugin and metrics. For a low-traffic application, a standard rolling update is enough, because a canary that sees ten requests proves nothing.
+**What it costs**: a controller, a plugin and metrics. It also takes enough traffic to measure: the lab simulates it with k6.
 
 ## VictoriaMetrics as a single server
 
 The canary analysis needs a metrics database, not an observability platform. A single server is enough, and answers the same query language as Prometheus.
 
-**What it costs**: no dashboard, no alert.
+**What it costs**: one pod. Dashboards and alerts are the subject of [observability-lab](https://naqa92-portfolio-projects.github.io/observability-lab/).
 
 ## Three namespaces, one cluster
 
-The subject is the journey of a version, and it is the same with three clusters: only the destination address changes in Argo CD. A single cluster fits on a laptop.
+A lab choice: everything fits on a laptop and starts in under three minutes. The subject is the journey of a version, and it would be the same with one cluster per environment.
 
-**What it costs**: this is the clearest gap with a real production, which has at least its own cluster. Otherwise a Kubernetes upgrade or a faulty policy hits every environment at once.
+**In a real production**, production has its own cluster, so that a Kubernetes upgrade does not hit everything at once. Each cluster then has its own Argo CD, reading its `deploy/<env>` folder. The repository, the promotion and the attestation stay the same.
 
 ## Grype blocks, before publication
 
 A high or critical CVE that has a fix stops CI. Blocking one without a fix would help nobody. The scan runs before the push: a rejected image exists in no registry.
 
-**What it costs**: a CVE published one morning can block an unrelated change.
+**What it costs**: a CVE published one morning can block an unrelated change. That is intended: Renovate proposes the update, and fixing it comes first.
 
 ## What about Flux?
 

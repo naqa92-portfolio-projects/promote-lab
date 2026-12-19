@@ -114,6 +114,10 @@ tasks:
     desc: Annule la dernière PR de prod
     cmds: [./scripts/demo.sh rollback]
 
+  demo:no-kyverno:
+    desc: Arrête Kyverno ; la prod se ferme au lieu de s'ouvrir, puis reprend seule
+    cmds: [./scripts/demo.sh no-kyverno]
+
   check:
     desc: Rendu du chart, secrets, workflows (ce que la CI exige)
     vars:

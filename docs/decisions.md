@@ -10,15 +10,17 @@ Reconstruire pour chaque environnement donne trois images différentes : une dé
 
 ## Un dépôt pour l'application, un pour le déploiement
 
-La CI de l'application ne peut écrire qu'une chose ailleurs : la version de dev. L'historique du second dépôt se lit comme un journal des mises en production, sans commits de code au milieu, et un changement de configuration ne reconstruit pas l'image.
+La CI de l'application ne peut faire qu'une chose ailleurs : proposer une version en dev. L'historique du second dépôt se lit comme un journal des mises en production, sans commits de code au milieu, et un changement de configuration ne reconstruit pas l'image.
 
-**Ce que ça coûte** : une évolution qui touche le code et sa configuration demande deux PR. Pour une petite équipe avec un seul service, un dépôt unique se défend.
+**Ce que ça coûte** : une évolution qui touche le code et sa configuration demande deux PR.
 
 ## Des dossiers, pas des branches
 
 Une branche par environnement oblige à fusionner, avec ses conflits et ses oublis. Avec un dossier par environnement sur `main`, comparer staging et la prod revient à comparer deux fichiers.
 
-**Ce que ça coûte** : qui peut fusionner sur `main` peut toucher à tous les environnements. Si les droits doivent différer, `CODEOWNERS` exige une relecture par dossier.
+Les droits suivent les dossiers : `CODEOWNERS` laisse une nouvelle version avancer seule en dev et en staging, et exige une approbation pour tout le reste.
+
+**Ce que ça coûte** : le même YAML existe en trois exemplaires, un par environnement. Il est généré, jamais recopié à la main.
 
 ## Le YAML final dans Git
 
@@ -39,9 +41,15 @@ Le test tourne dans le cluster, là où l'application est joignable, et pose son
 
 **Ce que ça coûte** : un jeton dans le cluster, limité aux statuts d'un seul dépôt, et environ 150 lignes de workflow à maintenir. À partir de quelques services, Kargo devient le meilleur choix.
 
+## Des PR, même pour les robots
+
+Le plus simple serait d'exempter les deploy keys de la règle de `main`. Une clé volée suffirait alors pour écrire en prod. Ici personne n'est exempté : la CI pousse une branche, GitHub en fait une PR et la fusionne quand le contrôle passe. L'administrateur, seul mainteneur ici, peut fusionner sa propre PR sans seconde approbation, jamais sans le contrôle.
+
+**Ce que ça coûte** : trois PR par version, et une trentaine de secondes par environnement.
+
 ## Dev et staging seuls, la prod par une personne
 
-Dev et staging avancent dès que le test passe : attendre une validation n'y apprendrait rien. La prod demande une fusion, parce que le moment d'une mise en production est une décision, pas un résultat de test.
+Dev et staging avancent dès que le test passe : attendre une validation n'y apprendrait rien. La prod demande une approbation, parce que le moment d'une mise en production est une décision, pas un résultat de test.
 
 **Ce que ça coûte** : la prod prend du retard si personne ne fusionne. Avec une bonne couverture de tests et un canary éprouvé, cette étape peut disparaître.
 
@@ -51,7 +59,9 @@ La signature dit que la CI a construit l'image. Elle ne dit pas qu'elle a été 
 
 L'attestation vit dans un package du dépôt de déploiement. Le dépôt qui promeut n'a ainsi aucun droit d'écriture sur l'image.
 
-**Ce que ça coûte** : Kyverno, et une dépendance à Sigstore et à GHCR au démarrage des pods de prod.
+Un contrôle d'admission ne vaut que s'il est là. Quand on arrête Kyverno, il retire ses webhooks et plus rien ne filtre. Une `ValidatingAdmissionPolicy`, exécutée par l'API server lui-même, refuse donc tout pod de prod tant que Kyverno ne contrôle pas.
+
+**Ce que ça coûte** : Kyverno devient nécessaire pour démarrer un pod en prod. En production, il tourne avec trois répliques.
 
 ## Un canary avec un vrai partage du trafic
 
@@ -59,25 +69,25 @@ Sans routage, Argo Rollouts approche 20 % en démarrant un pod sur cinq. Le pour
 
 Le partage passe par Gateway API, le standard de Kubernetes, et non par les ressources propres à Traefik. Changer de passerelle ne toucherait que la requête de mesure.
 
-**Ce que ça coûte** : un contrôleur, un plugin et des métriques. Pour une application à faible trafic, un déploiement progressif classique suffit, car un canary qui ne voit que dix requêtes ne prouve rien.
+**Ce que ça coûte** : un contrôleur, un plugin et des métriques. Il faut aussi assez de trafic pour mesurer : le lab le simule avec k6.
 
 ## VictoriaMetrics en un seul serveur
 
 L'analyse du canary a besoin d'une base de métriques, pas d'une plateforme d'observabilité. Un seul serveur suffit, et répond au même langage de requête que Prometheus.
 
-**Ce que ça coûte** : ni tableau de bord, ni alerte.
+**Ce que ça coûte** : un pod. Les tableaux de bord et les alertes sont le sujet d'[observability-lab](https://naqa92-portfolio-projects.github.io/observability-lab/).
 
 ## Trois namespaces, un cluster
 
-Le sujet est le parcours d'une version, et il est identique avec trois clusters : seule l'adresse de destination change dans Argo CD. Un seul cluster tient sur un portable.
+Un choix de lab : tout tient sur un portable et démarre en moins de trois minutes. Le sujet est le parcours d'une version, et il serait le même avec un cluster par environnement.
 
-**Ce que ça coûte** : c'est l'écart le plus net avec une vraie production, où la prod a au minimum son propre cluster. Sinon, une mise à jour de Kubernetes ou une policy fautive touche tous les environnements à la fois.
+**En production**, la prod a son propre cluster, pour qu'une mise à jour de Kubernetes ne touche pas tout à la fois. Chaque cluster a alors son Argo CD, qui lit son dossier `deploy/<env>`. Le dépôt, la promotion et l'attestation ne changent pas.
 
 ## Grype bloquant, avant la publication
 
 Une CVE haute ou critique qui a un correctif arrête la CI. Sans correctif, la bloquer n'aiderait personne. Le scan a lieu avant le push : une image refusée n'existe dans aucun registre.
 
-**Ce que ça coûte** : une CVE publiée un matin peut bloquer un changement sans rapport avec elle.
+**Ce que ça coûte** : une CVE publiée un matin peut bloquer un changement sans rapport avec elle. C'est voulu : Renovate propose la mise à jour, et la corriger passe avant.
 
 ## Et avec Flux ?
 

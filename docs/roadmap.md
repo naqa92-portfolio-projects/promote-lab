@@ -20,11 +20,11 @@ Ce que le lab laisse dehors pour rester lisible, et ce qui justifierait de l'ajo
 | Grafana, logs et alertes | comprendre un incident, pas seulement le détecter | une équipe d'astreinte ; couvert par [observability-lab](https://naqa92-portfolio-projects.github.io/observability-lab/) |
 | External Secrets | secrets hors de Git, rotation | une application qui a un secret |
 
-## Contrôles à ajouter
+## Variantes du parcours
 
-| Sujet | Pourquoi |
+| Sujet | Ce qui la justifierait |
 |---|---|
-| Nouveau scan avant la prod | voir une CVE parue pendant le passage en staging |
-| Passage d'urgence signé | sauter staging avec une seconde approbation, et une attestation distincte qui le dit |
-| Correctif depuis la version de prod | corriger sans embarquer `main`, quand les livraisons sont espacées |
-| Provenance SLSA | prouver de quel commit l'image est issue |
+| Nouveau scan avant la prod | des versions qui restent plusieurs jours en staging |
+| Passage d'urgence signé | une astreinte qui doit pouvoir sauter staging, avec une seconde approbation et une attestation qui le dit |
+| Correctif depuis la version de prod | des livraisons espacées, où `main` a déjà beaucoup avancé |
+| Provenance SLSA | des images consommées par d'autres équipes ou d'autres entreprises |

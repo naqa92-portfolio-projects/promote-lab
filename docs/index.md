@@ -9,10 +9,24 @@ Une image de conteneur est construite une seule fois, puis passe de dev à stagi
 - **Une seule image** : les trois environnements affichent le même digest. Seule leur configuration diffère.
 - **Une promotion sans accès au cluster** : un test tourne dans le cluster et pose son résultat sur le commit. Ce statut déclenche l'étape suivante.
 - **Une preuve, pas une promesse** : le passage en staging est signé, et Kyverno l'exige à l'entrée de la prod.
+- **Personne au-dessus des règles** : ni clé ni robot n'écrit sur `main`, et la prod demande une approbation.
 - **Une mise en prod progressive** : 20 % du trafic, une analyse des erreurs, puis le reste. Une version qui échoue est retirée seule.
 - **Un retour arrière banal** : annuler la PR de prod.
 
 Le choix de chaque brique, et ce qu'il coûte : [Décisions](decisions.md).
+
+## En chiffres
+
+| Mesure | Résultat | Comment la refaire |
+|---|---|---|
+| Du lancement du build à la PR de prod, sans intervention | 6 min 48 | `task release` |
+| Version saine, de la fusion à 100 % du trafic | 78 s, 720 requêtes, aucune erreur | `task demo:canary` |
+| Version qui échoue, de la fusion au retrait automatique | 37 s, 21 requêtes en erreur sur 280 | `task demo:broken` |
+| Retour à la version précédente, après la fusion | 11 s | `task demo:rollback` |
+| Installation complète, cluster compris | 2 min 15 à 2 min 40 | `task up` |
+| Affirmations de cette documentation vérifiées par une commande | 15 sur 15 | `task verify` |
+
+Mesuré le 19 décembre 2026 sur un portable, avec un cluster kind et les runners gratuits de GitHub.
 
 ## Lancer le lab
 
@@ -39,6 +53,7 @@ devbox run -- task verify   # vérifie de bout en bout ce que cette documentatio
 | `task demo:broken` | une configuration cassée est retirée par le canary |
 | `task demo:rollback` | annule le dernier changement de prod |
 | `task demo:untested` | une image jamais testée en staging est refusée en prod |
+| `task demo:no-kyverno` | sans Kyverno, la prod se ferme au lieu de s'ouvrir |
 | `task down` | supprime le cluster |
 
-`task up`, `status`, `verify` et `demo:untested` marchent pour tout le monde. `release`, `demo:canary`, `demo:broken` et `demo:rollback` écrivent dans les dépôts et demandent donc d'en avoir les droits : la [Démo](demo.md) montre ce qu'elles donnent.
+`task up`, `status`, `verify`, `demo:untested` et `demo:no-kyverno` marchent pour tout le monde. `release`, `demo:canary`, `demo:broken` et `demo:rollback` écrivent dans les dépôts et demandent donc d'en avoir les droits : la [Démo](demo.md) montre ce qu'elles donnent.
