@@ -84,8 +84,12 @@ spec:
     - backendRefs:
         - name: app
           port: 80
+          # Argo CD remet ces poids à chaque synchronisation, même après un canary annulé : sans eux,
+          # la moitié du trafic irait à la version écartée.
+          weight: 100
         - name: app-canary
           port: 80
+          weight: 0
 
 ---
 # Source: app/templates/app.yaml

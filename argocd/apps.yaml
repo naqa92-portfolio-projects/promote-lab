@@ -59,7 +59,6 @@ spec:
         automated:
           prune: true
           selfHeal: true
-        syncOptions: [RespectIgnoreDifferences=true]
       # Pendant un canary, c'est Argo Rollouts qui règle la part de trafic.
       ignoreDifferences:
         - group: gateway.networking.k8s.io
