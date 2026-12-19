@@ -1,11 +1,10 @@
 name: ci
 
-# La branche promote/prod est poussée par le workflow de promotion : sa PR, ouverte par le jeton
-# du workflow, ne déclenche pas l'événement pull_request.
+# push plutôt que pull_request : GitHub retient les runs pull_request d'une PR ouverte par le jeton
+# d'un workflow, comme la PR de prod. La règle de main exige ce contrôle sur le commit fusionné.
 on:
-  pull_request:
   push:
-    branches: [main, promote/prod]
+    branches-ignore: [gh-pages]
   workflow_dispatch:
 
 permissions: {}
