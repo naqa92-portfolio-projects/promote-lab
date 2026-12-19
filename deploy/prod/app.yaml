@@ -47,6 +47,29 @@ spec:
             / sum(rate(traefik_service_requests_total{service=~".*-prod-app-canary-.*"}[30s]))
 
 ---
+# Source: app/templates/database.yaml
+# Argo CD ne supprime jamais la base d'un environnement, même si ce manifeste quitte Git.
+# Celle d'une preview part avec son namespace.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: db
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie@sha256:bd26815770c863bc4b93365fa90a978b7c82003e4795bd371250cecc5de6637b
+  storage:
+    size: 1Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+---
 # Source: app/templates/network.yaml
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -88,14 +111,19 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: ghcr.io/naqa92-portfolio-projects/promote-lab-app@sha256:f70cf57d8542612f2de177b3d4bbaf3d3f7bff2ad9cad8697abe81b813791f69
+          image: ghcr.io/naqa92-portfolio-projects/promote-lab-app@sha256:ceab9457bc6d84e3d2a61a9808b8239b13853b08c062d5df8b0694d5a62d5edc
           env:
             - name: ENVIRONMENT
               value: prod
             - name: IMAGE_DIGEST
-              value: sha256:f70cf57d8542612f2de177b3d4bbaf3d3f7bff2ad9cad8697abe81b813791f69
+              value: sha256:ceab9457bc6d84e3d2a61a9808b8239b13853b08c062d5df8b0694d5a62d5edc
             - name: FAILURE_RATE
               value: "0"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-app
+                  key: uri
           ports:
             - containerPort: 8080
           readinessProbe:
