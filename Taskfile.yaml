@@ -72,6 +72,7 @@ tasks:
       - kubectl apply -f argocd/apps.yaml
       - ./scripts/wait-synced.sh
       - kubectl apply -f k8s/traffic.yaml
+      - kubectl -n traffic rollout status deployment/k6 --timeout=120s
 
   token:
     desc: Donne au smoke test le jeton qui pose les statuts (GITHUB_STATUS_TOKEN dans .env) ; sans lui, rien n'est promu
