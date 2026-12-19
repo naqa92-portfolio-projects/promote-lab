@@ -1,0 +1,12 @@
+[project]
+name = "promote-lab"
+version = "0"
+requires-python = "==3.14.*"
+
+[dependency-groups]
+docs = ["mkdocs-material==9.8.2", "mkdocs-static-i18n==1.3.1"]
+
+[tool.uv]
+package = false
+default-groups = []
+exclude-newer = "3 days"
