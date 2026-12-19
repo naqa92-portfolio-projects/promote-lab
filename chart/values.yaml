@@ -10,3 +10,6 @@ canary: false
 # Écrits par la promotion dans releases/<environnement>.yaml.
 version: ""
 digest: ""
+
+# Donné par l'ApplicationSet des previews : l'image d'une PR, désignée par son commit.
+previewTag: ""

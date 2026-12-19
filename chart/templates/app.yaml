@@ -25,12 +25,16 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
+          {{- if .Values.previewTag }}
+          image: {{ .Values.image }}:{{ .Values.previewTag }}
+          {{- else }}
           image: {{ .Values.image }}@{{ required "digest manquant : voir releases/" .Values.digest }}
+          {{- end }}
           env:
             - name: ENVIRONMENT
               value: {{ .Values.environment }}
             - name: IMAGE_DIGEST
-              value: {{ .Values.digest }}
+              value: {{ .Values.digest | default .Values.previewTag }}
             - name: FAILURE_RATE
               value: {{ .Values.failureRate | quote }}
           ports:
