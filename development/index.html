@@ -16,7 +16,7 @@
         <link rel="prev" href="../demo/">
       
       
-        <link rel="next" href="../operations/">
+        <link rel="next" href="../database/">
       
       
         
@@ -480,6 +480,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Base de données
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../operations/" class="md-nav__link">
         
   
@@ -639,6 +666,7 @@
 <p>Dans <code>promote-lab-app</code> :</p>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>dev<span class="w">    </span><span class="c1"># http://localhost:8080</span>
 </code></pre></div>
+<p>La commande lance aussi PostgreSQL et applique les <a href="../database/">migrations</a> : 6 s au total, images déjà présentes.</p>
 <table>
 <thead>
 <tr>
@@ -654,9 +682,9 @@
 <td>2 s</td>
 </tr>
 <tr>
-<td><code>Dockerfile</code></td>
+<td><code>Dockerfile</code> ou dépendances</td>
 <td>Compose reconstruit l'image et la relance</td>
-<td>6 s</td>
+<td>2 à 6 s</td>
 </tr>
 </tbody>
 </table>
@@ -680,7 +708,7 @@
 <tr>
 <td>Ouvrir une PR avec le label</td>
 <td>la preview répond</td>
-<td>1 min 54, dont 1 min 45 de CI</td>
+<td>3 min 38, dont 2 min 55 de CI</td>
 </tr>
 <tr>
 <td>Pousser un commit</td>
@@ -764,13 +792,13 @@
         
         
           
-          <a href="../operations/" class="md-footer__link md-footer__link--next" aria-label="Suivant: Exploitation">
+          <a href="../database/" class="md-footer__link md-footer__link--next" aria-label="Suivant: Base de données">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Suivant
               </span>
               <div class="md-ellipsis">
-                Exploitation
+                Base de données
               </div>
             </div>
             <div class="md-footer__button md-icon">

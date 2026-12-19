@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://naqa92-portfolio-projects.github.io/promote-lab/operations/">
       
       
-        <link rel="prev" href="../development/">
+        <link rel="prev" href="../database/">
       
       
         <link rel="next" href="../decisions/">
@@ -397,6 +397,33 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Base de données
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -639,13 +666,13 @@
 <p><strong>Après le canary</strong>, annuler la PR de prod :</p>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:rollback
 </code></pre></div>
-<p>L'ancienne image est déjà attestée, donc acceptée. Argo Rollouts reconnaît une version récente et saute les paliers : elle a déjà fait ses preuves. Dans ce lab, v1 remplace v3 partout 11 secondes après la fusion.</p>
+<p>L'ancienne image est déjà attestée, donc acceptée. Argo Rollouts reconnaît une version récente et saute les paliers : elle a déjà fait ses preuves. Dans ce lab, v26 remplace v29 partout 19 secondes après la fusion. La base garde <a href="../database/">le schéma de v29</a>.</p>
 <h2 id="il-faut-corriger-la-prod-maintenant">Il faut corriger la prod maintenant<a class="headerlink" href="#il-faut-corriger-la-prod-maintenant" title="Permanent link">#</a></h2>
 <p>Le correctif prend le même chemin que le reste : staging, puis la PR de prod. Il n'y a pas de raccourci, parce qu'un raccourci serait aussi celui d'une image non testée. Le plus rapide reste de revenir en arrière d'abord, puis de corriger sans urgence.</p>
 <p>Cela demande deux habitudes :</p>
 <ul>
 <li><strong><code>main</code> est toujours livrable</strong> : un travail inachevé est masqué par un réglage, pas gardé dans une branche. Sinon, le correctif embarque ce qui attendait.</li>
-<li><strong>Une version reste compatible avec la précédente</strong> : pendant un canary, les deux tournent ensemble, et un retour en arrière relance l'ancienne.</li>
+<li><strong>Une version reste compatible avec la précédente</strong> : pendant un canary, les deux tournent ensemble, et un retour en arrière relance l'ancienne <a href="../database/">sur le nouveau schéma</a>.</li>
 </ul>
 <h2 id="une-verification-a-echoue">Une vérification a échoué<a class="headerlink" href="#une-verification-a-echoue" title="Permanent link">#</a></h2>
 <table>
@@ -671,6 +698,10 @@
 <tr>
 <td>La PR de prod ne s'ouvre pas</td>
 <td>l'onglet Actions, workflow <code>promote</code></td>
+</tr>
+<tr>
+<td>Le déploiement attend, aucun nouveau pod</td>
+<td><code>kubectl -n &lt;env&gt; describe atlasmigration app</code> : le message de PostgreSQL y figure</td>
 </tr>
 <tr>
 <td>Le canary est annulé</td>
@@ -721,7 +752,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Pied de page" >
         
           
-          <a href="../development/" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Avant la fusion">
+          <a href="../database/" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Base de données">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -731,7 +762,7 @@
                 Précédent
               </span>
               <div class="md-ellipsis">
-                Avant la fusion
+                Base de données
               </div>
             </div>
           </a>

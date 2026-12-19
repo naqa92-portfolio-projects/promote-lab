@@ -478,6 +478,33 @@
   
   
     <li class="md-nav__item">
+      <a href="database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Base de données
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="operations/" class="md-nav__link">
         
   
@@ -643,6 +670,7 @@
 <li><strong>Personne au-dessus des règles</strong> : ni clé ni robot n'écrit sur <code>main</code>, et la prod demande une approbation.</li>
 <li><strong>Une mise en prod progressive</strong> : 20 % du trafic, une analyse des erreurs, puis le reste. Une version qui échoue est retirée seule.</li>
 <li><strong>Un retour arrière banal</strong> : annuler la PR de prod.</li>
+<li><strong>Une base qui évolue sans coupure</strong> : les <a href="database/">migrations</a> passent avant l'application, et la CI refuse celle qui casserait la version en place.</li>
 </ul>
 <p>Le choix de chaque brique, et ce qu'il coûte : <a href="decisions/">Décisions</a>.</p>
 <h2 id="en-chiffres">En chiffres<a class="headerlink" href="#en-chiffres" title="Permanent link">#</a></h2>
@@ -657,17 +685,17 @@
 <tbody>
 <tr>
 <td>Du lancement du build à la PR de prod, sans intervention</td>
-<td>6 min 48</td>
+<td>5 min 43</td>
 <td><code>task release</code></td>
 </tr>
 <tr>
 <td>De l'ouverture d'une PR à sa preview</td>
-<td>1 min 54</td>
+<td>3 min 38</td>
 <td>label <code>preview</code></td>
 </tr>
 <tr>
 <td>Version saine, de la fusion à 100 % du trafic</td>
-<td>78 s, 720 requêtes, aucune erreur</td>
+<td>82 s, 2 760 requêtes, aucune erreur</td>
 <td><code>task demo:canary</code></td>
 </tr>
 <tr>
@@ -677,24 +705,24 @@
 </tr>
 <tr>
 <td>Retour à la version précédente, après la fusion</td>
-<td>11 s</td>
+<td>19 s</td>
 <td><code>task demo:rollback</code></td>
 </tr>
 <tr>
 <td>Installation complète, cluster compris</td>
-<td>2 min 15 à 2 min 40</td>
+<td>3 min 50</td>
 <td><code>task up</code></td>
 </tr>
 <tr>
 <td>Affirmations de cette documentation vérifiées par une commande</td>
-<td>16 sur 16</td>
+<td>19 sur 19</td>
 <td><code>task verify</code></td>
 </tr>
 </tbody>
 </table>
 <p>Mesuré le 19 décembre 2026 sur un portable, avec un cluster kind et les runners gratuits de GitHub.</p>
 <h2 id="lancer-le-lab">Lancer le lab<a class="headerlink" href="#lancer-le-lab" title="Permanent link">#</a></h2>
-<p>Prérequis : Linux ou WSL2, Docker et <a href="https://www.jetify.com/devbox">devbox</a>, qui fournit les outils aux versions du dépôt. Compter 5 Go de mémoire et trois minutes.</p>
+<p>Prérequis : Linux ou WSL2, Docker et <a href="https://www.jetify.com/devbox">devbox</a>, qui fournit les outils aux versions du dépôt. Compter 5 Go de mémoire et quatre minutes.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/naqa92-portfolio-projects/promote-lab.git
 <span class="nb">cd</span><span class="w"> </span>promote-lab
 devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>up<span class="w">       </span><span class="c1"># cluster kind, plateforme, staging et prod</span>

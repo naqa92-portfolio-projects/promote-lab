@@ -16,7 +16,7 @@
         <link rel="prev" href="../demo/">
       
       
-        <link rel="next" href="../operations/">
+        <link rel="next" href="../database/">
       
       
         
@@ -480,6 +480,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../operations/" class="md-nav__link">
         
   
@@ -639,6 +666,7 @@
 <p>In <code>promote-lab-app</code>:</p>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>dev<span class="w">    </span><span class="c1"># http://localhost:8080</span>
 </code></pre></div>
+<p>The command also starts PostgreSQL and applies the <a href="../database/">migrations</a>: 6 s in all, with the images already there.</p>
 <table>
 <thead>
 <tr>
@@ -654,9 +682,9 @@
 <td>2 s</td>
 </tr>
 <tr>
-<td><code>Dockerfile</code></td>
+<td><code>Dockerfile</code> or dependencies</td>
 <td>Compose rebuilds the image and starts it again</td>
-<td>6 s</td>
+<td>2 to 6 s</td>
 </tr>
 </tbody>
 </table>
@@ -680,7 +708,7 @@
 <tr>
 <td>Open a PR with the label</td>
 <td>the preview answers</td>
-<td>1 min 54 s, of which 1 min 45 s of CI</td>
+<td>3 min 38 s, of which 2 min 55 s of CI</td>
 </tr>
 <tr>
 <td>Push a commit</td>
@@ -764,13 +792,13 @@
         
         
           
-          <a href="../operations/" class="md-footer__link md-footer__link--next" aria-label="Next: Operations">
+          <a href="../database/" class="md-footer__link md-footer__link--next" aria-label="Next: Database">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Operations
+                Database
               </div>
             </div>
             <div class="md-footer__button md-icon">

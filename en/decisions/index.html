@@ -400,6 +400,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../operations/" class="md-nav__link">
         
   
@@ -601,6 +628,28 @@
     <span class="md-ellipsis">
       
         VictoriaMetrics as a single server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migrations-before-the-application-run-by-an-operator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrations before the application, run by an operator
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-schema-does-not-go-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The schema does not go back
       
     </span>
   </a>
@@ -845,6 +894,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#migrations-before-the-application-run-by-an-operator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrations before the application, run by an operator
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-schema-does-not-go-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The schema does not go back
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#developing-without-kubernetes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -985,6 +1056,31 @@
 <h2 id="victoriametrics-as-a-single-server">VictoriaMetrics as a single server<a class="headerlink" href="#victoriametrics-as-a-single-server" title="Permanent link">#</a></h2>
 <p>The canary analysis needs a metrics database, not an observability platform. A single server is enough, and answers the same query language as Prometheus.</p>
 <p><strong>What it costs</strong>: one pod. Dashboards and alerts are the subject of <a href="https://naqa92-portfolio-projects.github.io/observability-lab/">observability-lab</a>.</p>
+<h2 id="migrations-before-the-application-run-by-an-operator">Migrations before the application, run by an operator<a class="headerlink" href="#migrations-before-the-application-run-by-an-operator" title="Permanent link">#</a></h2>
+<p>An application that migrates its database at startup does so in every pod, with rights on the schema, and a failure shows up during the canary. Here migrations come first: if they fail, no pod of the new version starts.</p>
+<table>
+<thead>
+<tr>
+<th>Alternative</th>
+<th>Why not here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Migration at application startup</td>
+<td>the old and the new version start pods at the same time during a canary</td>
+</tr>
+<tr>
+<td>Job before the deployment</td>
+<td>works everywhere, but waiting, retries and safeguards have to be written</td>
+</tr>
+</tbody>
+</table>
+<p>The files travel in the promotion PR, not in the image: Atlas Operator does not read images, and whoever approves production sees the SQL that will run. CI checks that they come from the commit of that image.</p>
+<p><strong>What it costs</strong>: two operators, and a health check written for Argo CD, which does not yet know every answer Atlas gives.</p>
+<h2 id="the-schema-does-not-go-back">The schema does not go back<a class="headerlink" href="#the-schema-does-not-go-back" title="Permanent link">#</a></h2>
+<p>Reverting a version brings its image back, not its schema. A reverse migration would delete data written in the meantime. Every migration therefore stays compatible with the previous version, and CI enforces it by running the production image on the new schema.</p>
+<p><strong>What it costs</strong>: renaming a column takes two versions, one that adds and one that removes.</p>
 <h2 id="developing-without-kubernetes">Developing without Kubernetes<a class="headerlink" href="#developing-without-kubernetes" title="Permanent link">#</a></h2>
 <p>A cluster on every developer's machine costs memory and time, for questions that rarely come up while writing code. Docker Compose runs the same image, with the code mounted inside. Whatever depends on Kubernetes shows up in the preview.</p>
 <p><strong>What it costs</strong>: a second file that describes the application. When there are too many services to fit on one machine, Tilt or mirrord take over.</p>
@@ -1011,7 +1107,7 @@
 <p>When the PR closes, everything goes: the namespace in the cluster, the images in the registry.</p>
 <p><strong>What it costs</strong>: one read of GitHub every 30 seconds. A webhook replaces it when GitHub can reach Argo CD.</p>
 <h2 id="a-single-cluster">A single cluster<a class="headerlink" href="#a-single-cluster" title="Permanent link">#</a></h2>
-<p>A lab choice: everything fits on a laptop and starts in under three minutes. The subject is the journey of a version, and it would be the same with one cluster per environment.</p>
+<p>A lab choice: everything fits on a laptop and starts in four minutes. The subject is the journey of a version, and it would be the same with one cluster per environment.</p>
 <p><strong>In a real production</strong>, production has its own cluster, so that a Kubernetes upgrade does not hit everything at once. Each cluster then has its own Argo CD, reading its <code>deploy/&lt;env&gt;</code> folder. The repository, the promotion and the attestation stay the same.</p>
 <h2 id="grype-blocks-before-publication">Grype blocks, before publication<a class="headerlink" href="#grype-blocks-before-publication" title="Permanent link">#</a></h2>
 <p>A high or critical CVE that has a fix stops CI. Blocking one without a fix would help nobody. The scan runs before the push: a rejected image exists in no registry.</p>

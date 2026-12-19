@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://naqa92-portfolio-projects.github.io/promote-lab/en/operations/">
       
       
-        <link rel="prev" href="../development/">
+        <link rel="prev" href="../database/">
       
       
         <link rel="next" href="../decisions/">
@@ -397,6 +397,33 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -639,13 +666,13 @@
 <p><strong>After the canary</strong>, revert the production PR:</p>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:rollback
 </code></pre></div>
-<p>The old image is already attested, so it is accepted. Argo Rollouts recognises a recent version and skips the steps: it has already proven itself. In this lab, v1 fully replaces v3 11 seconds after the merge.</p>
+<p>The old image is already attested, so it is accepted. Argo Rollouts recognises a recent version and skips the steps: it has already proven itself. In this lab, v26 fully replaces v29 19 seconds after the merge. The database keeps <a href="../database/">the schema of v29</a>.</p>
 <h2 id="production-needs-a-fix-now">Production needs a fix now<a class="headerlink" href="#production-needs-a-fix-now" title="Permanent link">#</a></h2>
 <p>The fix takes the same path as everything else: staging, then the production PR. There is no shortcut, because a shortcut would also let an untested image through. The fastest option is still to roll back first, then fix without pressure.</p>
 <p>This requires two habits:</p>
 <ul>
 <li><strong><code>main</code> is always releasable</strong>: unfinished work is hidden behind a setting, not kept in a branch. Otherwise the fix ships whatever was waiting.</li>
-<li><strong>A version stays compatible with the previous one</strong>: during a canary both run together, and a rollback restarts the old one.</li>
+<li><strong>A version stays compatible with the previous one</strong>: during a canary both run together, and a rollback restarts the old one <a href="../database/">on the new schema</a>.</li>
 </ul>
 <h2 id="a-check-failed">A check failed<a class="headerlink" href="#a-check-failed" title="Permanent link">#</a></h2>
 <table>
@@ -671,6 +698,10 @@
 <tr>
 <td>The production PR does not open</td>
 <td>the Actions tab, <code>promote</code> workflow</td>
+</tr>
+<tr>
+<td>The deployment waits, no new pod</td>
+<td><code>kubectl -n &lt;env&gt; describe atlasmigration app</code>: it holds PostgreSQL's message</td>
 </tr>
 <tr>
 <td>The canary is aborted</td>
@@ -721,7 +752,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../development/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Before the merge">
+          <a href="../database/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Database">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -731,7 +762,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Before the merge
+                Database
               </div>
             </div>
           </a>

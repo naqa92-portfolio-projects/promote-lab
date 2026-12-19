@@ -535,6 +535,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Base de données
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../operations/" class="md-nav__link">
         
   
@@ -744,21 +771,21 @@
 
 
 <h1 id="demo">Démo<a class="headerlink" href="#demo" title="Permanent link">#</a></h1>
-<p>Le parcours complet d'une version, à jouer après <code>task up</code>. Chaque commande échoue si la réaction attendue n'a pas lieu.</p>
+<p>Le parcours complet d'une version, à jouer après <code>task up</code>. Chaque commande échoue si la réaction attendue n'a pas lieu. Les sorties viennent de plusieurs passages, d'où des numéros de version différents.</p>
 <h2 id="1-ou-en-est-chaque-environnement">1. Où en est chaque environnement<a class="headerlink" href="#1-ou-en-est-chaque-environnement" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>status
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>ENV       VERSION  DIGEST                PAGE
-staging   v3       sha256:00d9d7bae5ac   http://staging.localtest.me:8088
-prod      v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
+staging   v31      sha256:6d299ea96c7f   http://staging.localtest.me:8088
+prod      v31      sha256:6d299ea96c7f   http://prod.localtest.me:8088
 </code></pre></div>
 <p>Le même digest des deux côtés : c'est la même image, octet pour octet.</p>
 <h2 id="2-une-version-part-en-promotion">2. Une version part en promotion<a class="headerlink" href="#2-une-version-part-en-promotion" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>release
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>   6s  build lancé
- 359s  v5 servie en staging
- 408s  PR de prod ouverte
+<div class="highlight"><pre><span></span><code>   7s  build lancé
+ 275s  v31 servie en staging
+ 343s  PR de prod ouverte
 </code></pre></div>
 <p>Personne n'intervient : la CI construit l'image et la propose en staging, par une PR que GitHub fusionne dès que le contrôle passe. Le test réussi en staging ouvre ensuite la PR de prod.</p>
 <p>La chaîne s'arrête sur une PR. Elle change la version et son digest, rien d'autre :</p>
@@ -767,14 +794,14 @@ prod      v3       sha256:00d9d7bae5ac   http://prod.localtest.me:8088
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:canary
 </code></pre></div>
 <p>La commande approuve et fusionne la PR, puis interroge la prod quarante fois à chaque ligne. Extrait :</p>
-<div class="highlight"><pre><span></span><code>  11s  PR 19 fusionnée
-  12s  Healthy      trafic 100/0   40 × v3
-  30s  Paused       trafic 80/20   32 × v3, 8 × v5
-  53s  Progressing  trafic 80/20   32 × v3, 8 × v5
-  71s  Paused       trafic 50/50   19 × v3, 21 × v5
-  89s  Healthy      trafic 100/0   40 × v5
+<div class="highlight"><pre><span></span><code>   9s  PR 40 fusionnée
+  10s  Healthy      trafic 100/0   40 × v26
+  28s  Paused       trafic 80/20   32 × v26, 8 × v31
+  55s  Progressing  trafic 80/20   32 × v26, 8 × v31
+  82s  Paused       trafic 50/50   21 × v26, 19 × v31
+  91s  Healthy      trafic 100/0   40 × v31
 </code></pre></div>
-<p>Le partage annoncé est bien celui que voient les utilisateurs. À la fin, v5 devient la version stable et reprend les 100 %.</p>
+<p>Le partage annoncé est bien celui que voient les utilisateurs. À la fin, v31 devient la version stable et reprend les 100 %.</p>
 <p><img alt="Argo Rollouts pendant l'analyse, à 20 % du trafic" src="../img/canary.png" /></p>
 <h2 id="4-une-panne-que-staging-ne-pouvait-pas-voir">4. Une panne que staging ne pouvait pas voir<a class="headerlink" href="#4-une-panne-que-staging-ne-pouvait-pas-voir" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:broken

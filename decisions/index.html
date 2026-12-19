@@ -400,6 +400,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Base de données
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../operations/" class="md-nav__link">
         
   
@@ -601,6 +628,28 @@
     <span class="md-ellipsis">
       
         VictoriaMetrics en un seul serveur
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#les-migrations-avant-lapplication-par-un-operateur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Les migrations avant l'application, par un opérateur
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#le-schema-ne-revient-pas-en-arriere" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Le schéma ne revient pas en arrière
       
     </span>
   </a>
@@ -845,6 +894,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#les-migrations-avant-lapplication-par-un-operateur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Les migrations avant l'application, par un opérateur
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#le-schema-ne-revient-pas-en-arriere" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Le schéma ne revient pas en arrière
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#developper-sans-kubernetes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -985,6 +1056,31 @@
 <h2 id="victoriametrics-en-un-seul-serveur">VictoriaMetrics en un seul serveur<a class="headerlink" href="#victoriametrics-en-un-seul-serveur" title="Permanent link">#</a></h2>
 <p>L'analyse du canary a besoin d'une base de métriques, pas d'une plateforme d'observabilité. Un seul serveur suffit, et répond au même langage de requête que Prometheus.</p>
 <p><strong>Ce que ça coûte</strong> : un pod. Les tableaux de bord et les alertes sont le sujet d'<a href="https://naqa92-portfolio-projects.github.io/observability-lab/">observability-lab</a>.</p>
+<h2 id="les-migrations-avant-lapplication-par-un-operateur">Les migrations avant l'application, par un opérateur<a class="headerlink" href="#les-migrations-avant-lapplication-par-un-operateur" title="Permanent link">#</a></h2>
+<p>Une application qui migre sa base au démarrage le fait dans chaque pod, avec des droits sur le schéma, et un échec se découvre pendant le canary. Ici les migrations passent avant : si elles échouent, aucun pod de la nouvelle version ne démarre.</p>
+<table>
+<thead>
+<tr>
+<th>Alternative</th>
+<th>Pourquoi pas ici</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Migration au démarrage de l'application</td>
+<td>l'ancienne et la nouvelle version démarrent des pods en même temps pendant un canary</td>
+</tr>
+<tr>
+<td>Job avant le déploiement</td>
+<td>marche partout, mais il faut écrire l'attente, les reprises et les sécurités</td>
+</tr>
+</tbody>
+</table>
+<p>Les fichiers voyagent dans la PR de promotion, et non dans l'image : Atlas Operator ne lit pas une image, et la personne qui approuve la prod voit le SQL qui va s'exécuter. La CI vérifie qu'ils viennent du commit de cette image.</p>
+<p><strong>Ce que ça coûte</strong> : deux opérateurs, et un contrôle de santé écrit pour Argo CD, qui ne connaît pas encore toutes les réponses d'Atlas.</p>
+<h2 id="le-schema-ne-revient-pas-en-arriere">Le schéma ne revient pas en arrière<a class="headerlink" href="#le-schema-ne-revient-pas-en-arriere" title="Permanent link">#</a></h2>
+<p>Annuler une version ramène son image, pas son schéma. Une migration inverse supprimerait des données écrites entre-temps. Chaque migration reste donc compatible avec la version précédente, et la CI l'impose en lançant l'image de la prod sur le nouveau schéma.</p>
+<p><strong>Ce que ça coûte</strong> : renommer une colonne demande deux versions, une qui ajoute et une qui retire.</p>
 <h2 id="developper-sans-kubernetes">Développer sans Kubernetes<a class="headerlink" href="#developper-sans-kubernetes" title="Permanent link">#</a></h2>
 <p>Un cluster sur le poste de chaque développeur coûte de la mémoire et du temps, pour des questions qui se posent rarement en écrivant du code. Docker Compose lance la même image, avec le code monté dedans. Ce qui dépend de Kubernetes se voit dans la preview.</p>
 <p><strong>Ce que ça coûte</strong> : un second fichier qui décrit l'application. Quand il y a trop de services pour tenir sur un poste, Tilt ou mirrord prennent le relais.</p>
@@ -1011,7 +1107,7 @@
 <p>À la fermeture de la PR, tout disparaît : le namespace dans le cluster, les images dans le registre.</p>
 <p><strong>Ce que ça coûte</strong> : une lecture de GitHub toutes les 30 secondes. Un webhook la remplace quand GitHub peut joindre Argo CD.</p>
 <h2 id="un-seul-cluster">Un seul cluster<a class="headerlink" href="#un-seul-cluster" title="Permanent link">#</a></h2>
-<p>Un choix de lab : tout tient sur un portable et démarre en moins de trois minutes. Le sujet est le parcours d'une version, et il serait le même avec un cluster par environnement.</p>
+<p>Un choix de lab : tout tient sur un portable et démarre en quatre minutes. Le sujet est le parcours d'une version, et il serait le même avec un cluster par environnement.</p>
 <p><strong>En production</strong>, la prod a son propre cluster, pour qu'une mise à jour de Kubernetes ne touche pas tout à la fois. Chaque cluster a alors son Argo CD, qui lit son dossier <code>deploy/&lt;env&gt;</code>. Le dépôt, la promotion et l'attestation ne changent pas.</p>
 <h2 id="grype-bloquant-avant-la-publication">Grype bloquant, avant la publication<a class="headerlink" href="#grype-bloquant-avant-la-publication" title="Permanent link">#</a></h2>
 <p>Une CVE haute ou critique qui a un correctif arrête la CI. Sans correctif, la bloquer n'aiderait personne. Le scan a lieu avant le push : une image refusée n'existe dans aucun registre.</p>

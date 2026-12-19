@@ -15,6 +15,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/promote-lab/en/architecture/"/>
     </url>
     <url>
+        <loc>https://naqa92-portfolio-projects.github.io/promote-lab/database/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/promote-lab/database/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/promote-lab/en/database/"/>
+    </url>
+    <url>
         <loc>https://naqa92-portfolio-projects.github.io/promote-lab/decisions/</loc>
         <lastmod>2026-12-19</lastmod>
         <changefreq>daily</changefreq>
@@ -62,6 +69,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/promote-lab/en/architecture/"/>
         <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/promote-lab/architecture/"/>
+    </url>
+    <url>
+        <loc>https://naqa92-portfolio-projects.github.io/promote-lab/en/database/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://naqa92-portfolio-projects.github.io/promote-lab/en/database/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://naqa92-portfolio-projects.github.io/promote-lab/database/"/>
     </url>
     <url>
         <loc>https://naqa92-portfolio-projects.github.io/promote-lab/en/decisions/</loc>
