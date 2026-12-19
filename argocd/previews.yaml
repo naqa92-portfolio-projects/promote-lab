@@ -31,7 +31,7 @@ spec:
           releaseName: app
           valuesObject:
             environment: "pr-{{.number}}"
-            previewTag: "pr-{{.head_sha}}"
+            previewTag: "pr-{{.number}}-{{.head_sha}}"
       destination:
         server: https://kubernetes.default.svc
         namespace: "pr-{{.number}}"

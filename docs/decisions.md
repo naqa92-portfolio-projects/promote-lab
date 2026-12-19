@@ -94,7 +94,9 @@ Un environnement par PR permet d'essayer un changement avant de le fusionner. Il
 | La CI lance `helm install` | plus direct quand elle peut joindre le cluster, ce qui n'est pas le cas ici |
 | Un vCluster par PR | utile quand la PR change des ressources communes au cluster, comme une CRD |
 
-**Ce que ça coûte** : une image par commit dans le registre, et une lecture de GitHub toutes les 30 secondes. Un webhook la remplace quand GitHub peut joindre Argo CD.
+À la fermeture de la PR, tout disparaît : le namespace dans le cluster, les images dans le registre.
+
+**Ce que ça coûte** : une lecture de GitHub toutes les 30 secondes. Un webhook la remplace quand GitHub peut joindre Argo CD.
 
 ## Trois namespaces, un cluster
 
