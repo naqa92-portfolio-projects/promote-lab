@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="One image from dev to production: GitOps, proof of testing, canary and rollback">
+        <meta name="description" content="One image from integration to production: GitOps, proof of testing, canary and rollback">
       
       
       
@@ -553,10 +553,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dev-and-staging-on-their-own-production-by-a-person" class="md-nav__link">
+  <a href="#integration-rather-than-dev" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dev and staging on their own, production by a person
+        Integration rather than dev
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#integration-and-staging-on-their-own-production-by-a-person" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration and staging on their own, production by a person
       
     </span>
   </a>
@@ -779,10 +790,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dev-and-staging-on-their-own-production-by-a-person" class="md-nav__link">
+  <a href="#integration-rather-than-dev" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dev and staging on their own, production by a person
+        Integration rather than dev
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#integration-and-staging-on-their-own-production-by-a-person" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration and staging on their own, production by a person
       
     </span>
   </a>
@@ -903,11 +925,11 @@
 <p>Rebuilding for each environment gives three different images: a dependency may have changed in between, and what was tested is no longer what ships. Here CI builds once, and each environment points to the image by its digest, which nobody can move. A tag can be rewritten.</p>
 <p><strong>What it costs</strong>: nothing specific to an environment can go into the image. Every difference goes through configuration.</p>
 <h2 id="one-repository-for-the-application-one-for-deployment">One repository for the application, one for deployment<a class="headerlink" href="#one-repository-for-the-application-one-for-deployment" title="Permanent link">#</a></h2>
-<p>The application's CI can do only one thing elsewhere: propose a version for dev. The second repository's history reads like a release log, with no code commits in between, and a configuration change does not rebuild the image.</p>
+<p>The application's CI can do only one thing elsewhere: propose a version for integration. The second repository's history reads like a release log, with no code commits in between, and a configuration change does not rebuild the image.</p>
 <p><strong>What it costs</strong>: a change that touches both code and its configuration takes two PRs.</p>
 <h2 id="folders-not-branches">Folders, not branches<a class="headerlink" href="#folders-not-branches" title="Permanent link">#</a></h2>
 <p>One branch per environment means merging, with its conflicts and omissions. With one folder per environment on <code>main</code>, comparing staging and production means comparing two files.</p>
-<p>Permissions follow the folders: <code>CODEOWNERS</code> lets a new version move on its own in dev and staging, and requires an approval for everything else.</p>
+<p>Permissions follow the folders: <code>CODEOWNERS</code> lets a new version move on its own in integration and staging, and requires an approval for everything else.</p>
 <p><strong>What it costs</strong>: the same YAML exists three times, once per environment. It is generated, never copied by hand.</p>
 <h2 id="the-final-yaml-in-git">The final YAML in Git<a class="headerlink" href="#the-final-yaml-in-git" title="Permanent link">#</a></h2>
 <p>Argo CD can render a Helm chart itself. The lab renders it earlier, during promotion, and commits the result: the production PR shows exactly what will change in the cluster, and a Helm upgrade changes nothing silently.</p>
@@ -945,8 +967,11 @@
 <h2 id="prs-even-for-robots">PRs, even for robots<a class="headerlink" href="#prs-even-for-robots" title="Permanent link">#</a></h2>
 <p>The simplest way would be to exempt deploy keys from the <code>main</code> rule. One stolen key would then be enough to write to production. Here nobody is exempt: CI pushes a branch, GitHub turns it into a PR and merges it when the check passes. The administrator, the only maintainer here, can merge their own PR without a second approval, never without the check.</p>
 <p><strong>What it costs</strong>: three PRs per version, and about thirty seconds per environment.</p>
-<h2 id="dev-and-staging-on-their-own-production-by-a-person">Dev and staging on their own, production by a person<a class="headerlink" href="#dev-and-staging-on-their-own-production-by-a-person" title="Permanent link">#</a></h2>
-<p>Dev and staging move as soon as the test passes: waiting for an approval would teach nothing. Production requires an approval, because when to release is a decision, not a test result.</p>
+<h2 id="integration-rather-than-dev">Integration rather than dev<a class="headerlink" href="#integration-rather-than-dev" title="Permanent link">#</a></h2>
+<p>Development happens before the merge, on the laptop and in the PR's preview. The first shared environment has a different role, and its name says so: checking <code>main</code> once every change is in, with the image that will reach production. A preview shows neither: it tests a single PR, with an image of its own.</p>
+<p><strong>What it costs</strong>: four more minutes per version. A single team with good previews can do without it and give that role to staging; the environment pays off when staging has to stay stable for acceptance testing or for other teams.</p>
+<h2 id="integration-and-staging-on-their-own-production-by-a-person">Integration and staging on their own, production by a person<a class="headerlink" href="#integration-and-staging-on-their-own-production-by-a-person" title="Permanent link">#</a></h2>
+<p>Integration and staging move as soon as the test passes: waiting for an approval would teach nothing. Production requires an approval, because when to release is a decision, not a test result.</p>
 <p><strong>What it costs</strong>: production falls behind if nobody merges. With good test coverage and a proven canary, this step can go.</p>
 <h2 id="an-attestation-on-top-of-the-signature">An attestation on top of the signature<a class="headerlink" href="#an-attestation-on-top-of-the-signature" title="Permanent link">#</a></h2>
 <p>The signature says that CI built the image. It does not say it was tested: an image built five minutes ago is signed too. Passing staging is therefore attested separately, and Kyverno requires both in production. Not skipping staging no longer depends on everyone's discipline.</p>

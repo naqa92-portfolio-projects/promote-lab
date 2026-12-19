@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Une même image de dev à la prod - GitOps, preuve de test, canary et retour arrière">
+        <meta name="description" content="Une même image de l'intégration à la prod - GitOps, preuve de test, canary et retour arrière">
       
       
       
@@ -553,10 +553,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dev-et-staging-seuls-la-prod-par-une-personne" class="md-nav__link">
+  <a href="#integration-plutot-que-dev" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dev et staging seuls, la prod par une personne
+        Integration plutôt que dev
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lintegration-et-staging-seuls-la-prod-par-une-personne" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        L'intégration et staging seuls, la prod par une personne
       
     </span>
   </a>
@@ -779,10 +790,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dev-et-staging-seuls-la-prod-par-une-personne" class="md-nav__link">
+  <a href="#integration-plutot-que-dev" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dev et staging seuls, la prod par une personne
+        Integration plutôt que dev
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lintegration-et-staging-seuls-la-prod-par-une-personne" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        L'intégration et staging seuls, la prod par une personne
       
     </span>
   </a>
@@ -903,11 +925,11 @@
 <p>Reconstruire pour chaque environnement donne trois images différentes : une dépendance a pu changer entre-temps, et ce qui a été testé n'est plus ce qui est livré. Ici la CI construit une fois, et chaque environnement désigne l'image par son digest, que personne ne peut déplacer. Un tag, lui, peut être réécrit.</p>
 <p><strong>Ce que ça coûte</strong> : rien de propre à un environnement ne peut entrer dans l'image. Toute différence passe par la configuration.</p>
 <h2 id="un-depot-pour-lapplication-un-pour-le-deploiement">Un dépôt pour l'application, un pour le déploiement<a class="headerlink" href="#un-depot-pour-lapplication-un-pour-le-deploiement" title="Permanent link">#</a></h2>
-<p>La CI de l'application ne peut faire qu'une chose ailleurs : proposer une version en dev. L'historique du second dépôt se lit comme un journal des mises en production, sans commits de code au milieu, et un changement de configuration ne reconstruit pas l'image.</p>
+<p>La CI de l'application ne peut faire qu'une chose ailleurs : proposer une version en intégration. L'historique du second dépôt se lit comme un journal des mises en production, sans commits de code au milieu, et un changement de configuration ne reconstruit pas l'image.</p>
 <p><strong>Ce que ça coûte</strong> : une évolution qui touche le code et sa configuration demande deux PR.</p>
 <h2 id="des-dossiers-pas-des-branches">Des dossiers, pas des branches<a class="headerlink" href="#des-dossiers-pas-des-branches" title="Permanent link">#</a></h2>
 <p>Une branche par environnement oblige à fusionner, avec ses conflits et ses oublis. Avec un dossier par environnement sur <code>main</code>, comparer staging et la prod revient à comparer deux fichiers.</p>
-<p>Les droits suivent les dossiers : <code>CODEOWNERS</code> laisse une nouvelle version avancer seule en dev et en staging, et exige une approbation pour tout le reste.</p>
+<p>Les droits suivent les dossiers : <code>CODEOWNERS</code> laisse une nouvelle version avancer seule en intégration et en staging, et exige une approbation pour tout le reste.</p>
 <p><strong>Ce que ça coûte</strong> : le même YAML existe en trois exemplaires, un par environnement. Il est généré, jamais recopié à la main.</p>
 <h2 id="le-yaml-final-dans-git">Le YAML final dans Git<a class="headerlink" href="#le-yaml-final-dans-git" title="Permanent link">#</a></h2>
 <p>Argo CD sait rendre un chart Helm lui-même. Le lab le rend avant, dans la promotion, et commite le résultat : la PR de prod montre exactement ce qui va changer dans le cluster, et une mise à jour de Helm ne modifie rien en silence.</p>
@@ -945,8 +967,11 @@
 <h2 id="des-pr-meme-pour-les-robots">Des PR, même pour les robots<a class="headerlink" href="#des-pr-meme-pour-les-robots" title="Permanent link">#</a></h2>
 <p>Le plus simple serait d'exempter les deploy keys de la règle de <code>main</code>. Une clé volée suffirait alors pour écrire en prod. Ici personne n'est exempté : la CI pousse une branche, GitHub en fait une PR et la fusionne quand le contrôle passe. L'administrateur, seul mainteneur ici, peut fusionner sa propre PR sans seconde approbation, jamais sans le contrôle.</p>
 <p><strong>Ce que ça coûte</strong> : trois PR par version, et une trentaine de secondes par environnement.</p>
-<h2 id="dev-et-staging-seuls-la-prod-par-une-personne">Dev et staging seuls, la prod par une personne<a class="headerlink" href="#dev-et-staging-seuls-la-prod-par-une-personne" title="Permanent link">#</a></h2>
-<p>Dev et staging avancent dès que le test passe : attendre une validation n'y apprendrait rien. La prod demande une approbation, parce que le moment d'une mise en production est une décision, pas un résultat de test.</p>
+<h2 id="integration-plutot-que-dev">Integration plutôt que dev<a class="headerlink" href="#integration-plutot-que-dev" title="Permanent link">#</a></h2>
+<p>Le développement se fait avant la fusion, sur le poste et dans la preview de la PR. Le premier environnement partagé a un autre rôle, son nom le dit : vérifier <code>main</code> une fois tous les changements réunis, avec l'image qui ira en prod. Une preview ne montre ni l'un ni l'autre : elle teste une PR seule, avec une image à part.</p>
+<p><strong>Ce que ça coûte</strong> : quatre minutes de plus par version. Une équipe seule, avec de bonnes previews, peut s'en passer et laisser ce rôle à staging ; l'environnement devient utile quand staging doit rester stable pour une recette ou pour d'autres équipes.</p>
+<h2 id="lintegration-et-staging-seuls-la-prod-par-une-personne">L'intégration et staging seuls, la prod par une personne<a class="headerlink" href="#lintegration-et-staging-seuls-la-prod-par-une-personne" title="Permanent link">#</a></h2>
+<p>L'intégration et staging avancent dès que le test passe : attendre une validation n'y apprendrait rien. La prod demande une approbation, parce que le moment d'une mise en production est une décision, pas un résultat de test.</p>
 <p><strong>Ce que ça coûte</strong> : la prod prend du retard si personne ne fusionne. Avec une bonne couverture de tests et un canary éprouvé, cette étape peut disparaître.</p>
 <h2 id="une-attestation-en-plus-de-la-signature">Une attestation, en plus de la signature<a class="headerlink" href="#une-attestation-en-plus-de-la-signature" title="Permanent link">#</a></h2>
 <p>La signature dit que la CI a construit l'image. Elle ne dit pas qu'elle a été testée : une image construite il y a cinq minutes est signée elle aussi. Le passage en staging est donc attesté à part, et Kyverno exige les deux en prod. Sauter staging ne tient plus à la discipline de chacun.</p>

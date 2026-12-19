@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="One image from dev to production: GitOps, proof of testing, canary and rollback">
+        <meta name="description" content="One image from integration to production: GitOps, proof of testing, canary and rollback">
       
       
       
@@ -641,7 +641,7 @@
 </code></pre></div>
 <p>The old image is already attested, so it is accepted. Argo Rollouts recognises a recent version and skips the steps: it has already proven itself. In this lab, v1 fully replaces v3 11 seconds after the merge.</p>
 <h2 id="production-needs-a-fix-now">Production needs a fix now<a class="headerlink" href="#production-needs-a-fix-now" title="Permanent link">#</a></h2>
-<p>The fix takes the same path as everything else: dev, staging, then the production PR. There is no shortcut, because a shortcut would also let an untested image through. The fastest option is still to roll back first, then fix without pressure.</p>
+<p>The fix takes the same path as everything else: integration, staging, then the production PR. There is no shortcut, because a shortcut would also let an untested image through. The fastest option is still to roll back first, then fix without pressure.</p>
 <p>This requires two habits:</p>
 <ul>
 <li><strong><code>main</code> is always releasable</strong>: unfinished work is hidden behind a setting, not kept in a branch. Otherwise the fix ships whatever was waiting.</li>
@@ -657,8 +657,8 @@
 </thead>
 <tbody>
 <tr>
-<td>Red <code>dev/smoke</code> or <code>staging/smoke</code> status on the commit</td>
-<td><code>kubectl -n dev logs -l job-name --tail=20</code></td>
+<td>Red <code>integration/smoke</code> or <code>staging/smoke</code> status on the commit</td>
+<td><code>kubectl -n integration logs -l job-name --tail=20</code></td>
 </tr>
 <tr>
 <td>Nothing moves, no status, no preview</td>

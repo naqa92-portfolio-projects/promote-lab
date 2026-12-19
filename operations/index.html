@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Une même image de dev à la prod - GitOps, preuve de test, canary et retour arrière">
+        <meta name="description" content="Une même image de l'intégration à la prod - GitOps, preuve de test, canary et retour arrière">
       
       
       
@@ -641,7 +641,7 @@
 </code></pre></div>
 <p>L'ancienne image est déjà attestée, donc acceptée. Argo Rollouts reconnaît une version récente et saute les paliers : elle a déjà fait ses preuves. Dans ce lab, v1 remplace v3 partout 11 secondes après la fusion.</p>
 <h2 id="il-faut-corriger-la-prod-maintenant">Il faut corriger la prod maintenant<a class="headerlink" href="#il-faut-corriger-la-prod-maintenant" title="Permanent link">#</a></h2>
-<p>Le correctif prend le même chemin que le reste : dev, staging, puis la PR de prod. Il n'y a pas de raccourci, parce qu'un raccourci serait aussi celui d'une image non testée. Le plus rapide reste de revenir en arrière d'abord, puis de corriger sans urgence.</p>
+<p>Le correctif prend le même chemin que le reste : intégration, staging, puis la PR de prod. Il n'y a pas de raccourci, parce qu'un raccourci serait aussi celui d'une image non testée. Le plus rapide reste de revenir en arrière d'abord, puis de corriger sans urgence.</p>
 <p>Cela demande deux habitudes :</p>
 <ul>
 <li><strong><code>main</code> est toujours livrable</strong> : un travail inachevé est masqué par un réglage, pas gardé dans une branche. Sinon, le correctif embarque ce qui attendait.</li>
@@ -657,8 +657,8 @@
 </thead>
 <tbody>
 <tr>
-<td>Statut <code>dev/smoke</code> ou <code>staging/smoke</code> rouge sur le commit</td>
-<td><code>kubectl -n dev logs -l job-name --tail=20</code></td>
+<td>Statut <code>integration/smoke</code> ou <code>staging/smoke</code> rouge sur le commit</td>
+<td><code>kubectl -n integration logs -l job-name --tail=20</code></td>
 </tr>
 <tr>
 <td>Rien n'avance, aucun statut, aucune preview</td>

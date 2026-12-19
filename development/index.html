@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Une même image de dev à la prod - GitOps, preuve de test, canary et retour arrière">
+        <meta name="description" content="Une même image de l'intégration à la prod - GitOps, preuve de test, canary et retour arrière">
       
       
       
@@ -703,8 +703,8 @@
 <p><img alt="Une preview, avec le numéro de la PR et son commit" src="../img/preview.png" /></p>
 <p>Une preview ne peut pas aller plus loin :</p>
 <ul>
-<li><strong>Son projet Argo CD n'atteint que les namespaces <code>pr-*</code></strong>, jamais dev, staging ni la prod.</li>
-<li><strong>Son image ne sert qu'à l'essai</strong> : non signée, donc refusée en prod par Kyverno. Celle qui passe de dev à la prod est construite une seule fois, après la fusion.</li>
+<li><strong>Son projet Argo CD n'atteint que les namespaces <code>pr-*</code></strong>, jamais l'intégration, staging ni la prod.</li>
+<li><strong>Son image ne sert qu'à l'essai</strong> : non signée, donc refusée en prod par Kyverno. Celle qui passe de l'intégration à la prod est construite une seule fois, après la fusion.</li>
 <li><strong>Une PR de fork n'en reçoit pas</strong> : la CI ne publie pas d'image pour un code inconnu.</li>
 </ul>
 <h2 id="la-montrer-a-quelquun">La montrer à quelqu'un<a class="headerlink" href="#la-montrer-a-quelquun" title="Permanent link">#</a></h2>

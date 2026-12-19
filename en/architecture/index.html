@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="One image from dev to production: GitOps, proof of testing, canary and rollback">
+        <meta name="description" content="One image from integration to production: GitOps, proof of testing, canary and rollback">
       
       
       
@@ -701,12 +701,12 @@
 
 <h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">#</a></h1>
 <pre class="mermaid"><code>flowchart LR
-  CI["&lt;b&gt;CI&lt;/b&gt;&lt;br/&gt;build, scan&lt;br/&gt;signature"] --&gt;|digest| D["&lt;b&gt;dev&lt;/b&gt;&lt;br/&gt;test"]
+  CI["&lt;b&gt;CI&lt;/b&gt;&lt;br/&gt;build, scan&lt;br/&gt;signature"] --&gt;|digest| D["&lt;b&gt;integration&lt;/b&gt;&lt;br/&gt;test"]
   D --&gt;|"test passed"| S["&lt;b&gt;staging&lt;/b&gt;&lt;br/&gt;test"]
   S --&gt;|"test passed&lt;br/&gt;attestation"| PR{{"&lt;b&gt;PR&lt;/b&gt;&lt;br/&gt;merge"}}
   PR --&gt; K{{"&lt;b&gt;Kyverno&lt;/b&gt;&lt;br/&gt;admission"}}
   K --&gt; P["&lt;b&gt;prod&lt;/b&gt;&lt;br/&gt;canary"]</code></pre>
-<p>Each step is a PR in <code>promote-lab</code>: dev and staging merge on their own once CI passes, production waits for a person. Argo CD applies the commit, then the cluster answers it with a status.</p>
+<p>Each step is a PR in <code>promote-lab</code>: integration and staging merge on their own once CI passes, production waits for a person. Argo CD applies the commit, then the cluster answers it with a status.</p>
 <h2 id="two-repositories">Two repositories<a class="headerlink" href="#two-repositories" title="Permanent link">#</a></h2>
 <table>
 <thead>
@@ -720,7 +720,7 @@
 <tr>
 <td><code>promote-lab-app</code></td>
 <td>the code, its Dockerfile, its CI</td>
-<td>its image, and a <code>promote-lab</code> branch to propose a version for dev</td>
+<td>its image, and a <code>promote-lab</code> branch to propose a version for integration</td>
 </tr>
 <tr>
 <td><code>promote-lab</code></td>
@@ -752,16 +752,16 @@
 </tr>
 </tbody>
 </table>
-<p>Promoting means copying <code>releases/&lt;env&gt;.yaml</code> to the next environment and rendering again. A chart change takes the same path: dev applies it at once, staging and production at their next promotion. CI rejects a <code>deploy/</code> that does not match the render.</p>
+<p>Promoting means copying <code>releases/&lt;env&gt;.yaml</code> to the next environment and rendering again. A chart change takes the same path: integration applies it at once, staging and production at their next promotion. CI rejects a <code>deploy/</code> that does not match the render.</p>
 <h2 id="the-journey-of-a-version">The journey of a version<a class="headerlink" href="#the-journey-of-a-version" title="Permanent link">#</a></h2>
 <ol>
-<li><strong>Build</strong>: the application's CI tests, builds, scans, pushes and signs the image, then proposes its digest for dev in a PR, merged as soon as CI passes.</li>
-<li><strong>Dev</strong>: Argo CD applies the change. A Job waits for the right version to answer, loads twenty pages, then puts the <code>dev/smoke</code> status on the deployed commit.</li>
+<li><strong>Build</strong>: the application's CI tests, builds, scans, pushes and signs the image, then proposes its digest for integration in a PR, merged as soon as CI passes.</li>
+<li><strong>Integration</strong>: Argo CD applies the change. A Job waits for the right version to answer, loads twenty pages, then puts the <code>integration/smoke</code> status on the deployed commit.</li>
 <li><strong>Staging</strong>: the status triggers <code>promote.yml</code>, which proposes the same version for staging in the same way. The same test posts <code>staging/smoke</code>.</li>
 <li><strong>Proof</strong>: <code>promote.yml</code> signs a "tested in staging" attestation for that digest and opens the production PR.</li>
 <li><strong>Production</strong>: a person approves and merges. Kyverno checks the signature and the attestation, then the canary starts.</li>
 </ol>
-<p>If dev changed between the test and the promotion, nothing moves: the newer commit has its own test.</p>
+<p>If integration changed between the test and the promotion, nothing moves: the newer commit has its own test.</p>
 <p>Before all that, an application PR can get its own environment: see <a href="../development/">Before the merge</a>.</p>
 <h2 id="the-canary">The canary<a class="headerlink" href="#the-canary" title="Permanent link">#</a></h2>
 <table>
@@ -804,12 +804,12 @@
 <tr>
 <td>Application CI</td>
 <td>deploy key on <code>promote-lab</code>, no access to <code>main</code></td>
-<td>proposing the dev version</td>
+<td>proposing the integration version</td>
 </tr>
 <tr>
 <td><code>promote.yml</code></td>
 <td>deploy key with no access to <code>main</code>, workflow token</td>
-<td>opening the PRs, merging dev and staging, signing the attestation</td>
+<td>opening the PRs, merging integration and staging, signing the attestation</td>
 </tr>
 <tr>
 <td>Test in the cluster</td>
@@ -840,7 +840,7 @@
 <tbody>
 <tr>
 <td>A deploy key is stolen</td>
-<td>nothing without an approval: nobody is exempt from the <code>main</code> rule, and <code>CODEOWNERS</code> requires a person for anything other than a new version in dev or staging</td>
+<td>nothing without an approval: nobody is exempt from the <code>main</code> rule, and <code>CODEOWNERS</code> requires a person for anything other than a new version in integration or staging</td>
 </tr>
 <tr>
 <td>The status token is stolen</td>
