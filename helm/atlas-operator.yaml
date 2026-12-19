@@ -1,0 +1,2 @@
+# La base de travail d'Atlas ne tourne que le temps d'une migration.
+prewarmDevDB: false

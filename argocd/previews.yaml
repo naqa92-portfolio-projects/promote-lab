@@ -23,15 +23,20 @@ spec:
       name: "pr-{{.number}}"
     spec:
       project: previews
-      source:
-        repoURL: https://github.com/naqa92-portfolio-projects/promote-lab.git
-        targetRevision: HEAD
-        path: chart
-        helm:
-          releaseName: app
-          valuesObject:
-            environment: "pr-{{.number}}"
-            previewTag: "pr-{{.number}}-{{.head_sha}}"
+      sources:
+        - repoURL: https://github.com/naqa92-portfolio-projects/promote-lab.git
+          targetRevision: HEAD
+          path: chart
+          helm:
+            releaseName: app
+            valuesObject:
+              environment: "pr-{{.number}}"
+              previewTag: "pr-{{.number}}-{{.head_sha}}"
+        # Par la branche, pas par le commit : celle d'un fork n'est pas dans ce dépôt, donc une PR
+        # de fork n'apporte aucun manifeste, même avec le label.
+        - repoURL: https://github.com/naqa92-portfolio-projects/promote-lab-app.git
+          targetRevision: "{{.branch}}"
+          path: migrations
       destination:
         server: https://kubernetes.default.svc
         namespace: "pr-{{.number}}"

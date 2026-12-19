@@ -43,6 +43,11 @@ spec:
               value: sha256:f70cf57d8542612f2de177b3d4bbaf3d3f7bff2ad9cad8697abe81b813791f69
             - name: FAILURE_RATE
               value: "0"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-app
+                  key: uri
           ports:
             - containerPort: 8080
           readinessProbe:
@@ -69,7 +74,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: smoke-1e3f21d7
+  name: smoke-c1c06a3e
   annotations:
     argocd.argoproj.io/hook: PostSync
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
@@ -191,6 +196,29 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+
+---
+# Source: app/templates/database.yaml
+# Argo CD ne supprime jamais la base d'un environnement, même si ce manifeste quitte Git.
+# Celle d'une preview part avec son namespace.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: db
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie@sha256:bd26815770c863bc4b93365fa90a978b7c82003e4795bd371250cecc5de6637b
+  storage:
+    size: 1Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
 
 ---
 # Source: app/templates/network.yaml

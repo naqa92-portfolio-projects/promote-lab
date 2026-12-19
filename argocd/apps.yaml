@@ -20,7 +20,9 @@ metadata:
   name: previews
   namespace: argocd
 spec:
-  sourceRepos: [https://github.com/naqa92-portfolio-projects/promote-lab.git]
+  sourceRepos:
+    - https://github.com/naqa92-portfolio-projects/promote-lab.git
+    - https://github.com/naqa92-portfolio-projects/promote-lab-app.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: pr-*

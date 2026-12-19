@@ -11,5 +11,30 @@ configs:
     timeout.reconciliation.jitter: 0s
     # Lecture seule sans compte, acceptable parce que le port n'écoute que sur 127.0.0.1.
     users.anonymous.enabled: "true"
+    # Le contrôle intégré à Argo CD prend une migration en cours pour une panne.
+    resource.customizations.health.db.atlasgo.io_AtlasMigration: |
+      local hs = { status = "Progressing", message = "Waiting for Atlas Operator" }
+      if obj.status == nil or obj.status.observedGeneration ~= obj.metadata.generation then
+        return hs
+      end
+      local conditions = {}
+      for _, condition in ipairs(obj.status.conditions or {}) do
+        conditions[condition.type] = condition
+      end
+      local ready = conditions.Ready
+      if ready == nil then
+        return hs
+      end
+      hs.message = ready.message ~= "" and ready.message or ready.reason
+      if ready.status == "True" then
+        hs.status = "Healthy"
+      elseif ready.reason == "ProtectedFlowError" then
+        -- Après un retour arrière, le schéma garde les migrations de la version retirée.
+        hs.status = "Healthy"
+        hs.message = "Schema ahead of this version"
+      elseif conditions.Reconciling == nil or conditions.Reconciling.status ~= "True" then
+        hs.status = "Degraded"
+      end
+      return hs
   rbac:
     policy.default: role:readonly

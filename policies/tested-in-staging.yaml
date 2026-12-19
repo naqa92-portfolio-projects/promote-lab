@@ -1,5 +1,6 @@
 # En prod, chaque image est signée par la CI de l'application ET attestée « testée en staging »
 # par promote.yml. La signature dit d'où vient l'image, l'attestation dit par où elle est passée.
+# Seule exception, la base : ses images doivent être signées par CloudNativePG.
 apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
 metadata:
@@ -34,6 +35,23 @@ spec:
               subject: https://github.com/naqa92-portfolio-projects/promote-lab-app/.github/workflows/ci.yml@refs/heads/main
         ctlog:
           url: https://rekor.sigstore.dev
+    # Deux signataires : Kyverno n'accepte qu'une identité pour chacun.
+    - name: postgres
+      cosign:
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subject: https://github.com/cloudnative-pg/postgres-containers/.github/workflows/bake_targets.yml@refs/heads/main
+        ctlog:
+          url: https://rekor.sigstore.dev
+    - name: postgresOperator
+      cosign:
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subjectRegExp: ^https://github\.com/cloudnative-pg/cloudnative-pg/\.github/workflows/release-publish\.yml@refs/tags/v[0-9.]+$
+        ctlog:
+          url: https://rekor.sigstore.dev
     - name: promote
       cosign:
         source:
@@ -52,8 +70,14 @@ spec:
     - name: images
       expression: >-
         images.?containers.orValue([]) + images.?initContainers.orValue([]) + images.?ephemeralContainers.orValue([])
+    - name: database
+      expression: variables.images.filter(ref, ref.startsWith('ghcr.io/cloudnative-pg/'))
+    - name: application
+      expression: variables.images.filter(ref, !ref.startsWith('ghcr.io/cloudnative-pg/'))
   validations:
-    - expression: variables.images.all(ref, verifyImageSignatures(ref, [attestors.build]) > 0)
+    - expression: variables.database.all(ref, verifyImageSignatures(ref, [attestors.postgres, attestors.postgresOperator]) > 0)
+      message: image de base de données non signée par CloudNativePG
+    - expression: variables.application.all(ref, verifyImageSignatures(ref, [attestors.build]) > 0)
       message: image non signée par la CI de promote-lab-app
-    - expression: variables.images.all(ref, verifyAttestationSignatures(ref, attestations.staging, [attestors.promote]) > 0)
+    - expression: variables.application.all(ref, verifyAttestationSignatures(ref, attestations.staging, [attestors.promote]) > 0)
       message: image jamais testée en staging
