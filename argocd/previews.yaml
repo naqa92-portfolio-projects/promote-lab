@@ -1,0 +1,54 @@
+# Les previews exécutent du code non relu : leur projet n'atteint que les namespaces pr-*.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: previews
+  namespace: argocd
+spec:
+  sourceRepos: [https://github.com/naqa92-portfolio-projects/promote-lab.git]
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: pr-*
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+      name: pr-*
+---
+# Une PR de promote-lab-app avec le label preview = un namespace, supprimé avec elle.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: previews
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: [missingkey=error]
+  generators:
+    - pullRequest:
+        github:
+          owner: naqa92-portfolio-projects
+          repo: promote-lab-app
+          labels: [preview]
+        # Sans jeton, GitHub accepte 60 requêtes par heure.
+        requeueAfterSeconds: 120
+  template:
+    metadata:
+      name: "pr-{{.number}}"
+    spec:
+      project: previews
+      source:
+        repoURL: https://github.com/naqa92-portfolio-projects/promote-lab.git
+        targetRevision: HEAD
+        path: chart
+        helm:
+          releaseName: app
+          valuesObject:
+            environment: "pr-{{.number}}"
+            previewTag: "pr-{{.head_sha}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "pr-{{.number}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true

@@ -1,0 +1,9 @@
+{{- if .Values.previewTag }}
+# Dans le chart plutôt que créé par Argo CD, qui ne supprime pas les namespaces qu'il crée.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.environment }}
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+{{- end }}

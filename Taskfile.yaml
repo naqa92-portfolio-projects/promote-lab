@@ -71,7 +71,7 @@ tasks:
       - timeout 60 sh -c 'until kubectl apply -f policies/; do sleep 2; done'
       - kubectl wait --for=jsonpath='{.status.conditionStatus.ready}'=true --timeout=120s imagevalidatingpolicy/tested-in-staging
       - task: token
-      - kubectl apply -f argocd/apps.yaml
+      - kubectl apply -f argocd/apps.yaml -f argocd/previews.yaml
       - ./scripts/wait-synced.sh
       - kubectl apply -f k8s/traffic.yaml
       - kubectl -n traffic rollout status deployment/k6 --timeout=120s
@@ -93,6 +93,13 @@ tasks:
   status:
     desc: Version déployée dans chaque environnement
     cmds: [./scripts/status.sh]
+
+  preview:share:
+    desc: Adresse publique temporaire pour la preview d'une PR (PR=<numéro>), coupée avec Ctrl+C
+    requires:
+      vars: [PR]
+    cmds:
+      - cloudflared tunnel --no-autoupdate --url http://localhost:8088 --http-host-header pr-{{.PR}}.localtest.me
 
   release:
     desc: Construit une nouvelle version de l'application et la suit jusqu'à la PR de prod
