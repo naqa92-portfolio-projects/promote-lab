@@ -129,7 +129,7 @@ Un environnement par PR permet d'essayer un changement avant de le fusionner. Il
 | La CI lance `helm install` | plus direct quand elle peut joindre le cluster, ce qui n'est pas le cas ici |
 | Un vCluster par PR | utile quand la PR change des ressources communes au cluster, comme une CRD |
 
-À la fermeture de la PR, tout disparaît : le namespace dans le cluster, les images dans le registre. Ces images ont leur propre package : une erreur de nettoyage ne peut pas toucher celles qui sont en prod.
+À la fermeture de la PR, tout disparaît : le namespace dans le cluster, les images dans le registre. Ces images ont leur propre package : une erreur de nettoyage ne peut pas toucher celles qui sont en prod. Sur le package de prod, la CI a le rôle *Write* et non *Admin*, donné par défaut : elle publie, mais ne peut rien supprimer. Ce rôle se règle dans l'interface de GitHub.
 
 **Ce que ça coûte** : une lecture de GitHub toutes les 30 secondes, qu'un webhook remplace quand GitHub peut joindre Argo CD. Deux changements découvrent aussi Kubernetes en staging seulement : une PR sans label, et une PR sur le chart, car les previews utilisent celui de `main`.
 

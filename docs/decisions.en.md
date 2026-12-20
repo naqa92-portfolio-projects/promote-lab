@@ -129,7 +129,7 @@ One environment per PR makes it possible to try a change before merging it. It i
 | CI runs `helm install` | more direct when it can reach the cluster, which is not the case here |
 | One vCluster per PR | useful when the PR changes resources shared by the cluster, such as a CRD |
 
-When the PR closes, everything goes: the namespace in the cluster, the images in the registry. These images have their own package: a cleanup mistake cannot touch the ones running in production.
+When the PR closes, everything goes: the namespace in the cluster, the images in the registry. These images have their own package: a cleanup mistake cannot touch the ones running in production. On the production package, CI has the *Write* role instead of the default *Admin*: it publishes but cannot delete anything. This role is set in GitHub's interface.
 
 **What it costs**: one read of GitHub every 30 seconds, replaced by a webhook when GitHub can reach Argo CD. Two changes also meet Kubernetes only in staging: a PR without the label, and a PR on the chart, because previews use the one from `main`.
 
