@@ -17,7 +17,7 @@ jobs:
   secrets-scan:
     permissions:
       contents: read
-    uses: $/.github/workflows/secrets-scan.yml
+    uses: naqa92/ci-standards/.github/workflows/secrets-scan.yml@ea69205aac25247972a018308717d8ab0133ef6f # v1.0.2
 
   check:
     runs-on: ubuntu-latest
