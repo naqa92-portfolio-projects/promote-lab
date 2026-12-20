@@ -14,7 +14,10 @@ check() { # check <libellé> <commande...>
 synced() { [ "$(kubectl -n argocd get application "$1" -o jsonpath='{.status.sync.status}/{.status.health.status}')" = Synced/Healthy ]; }
 from_git() { git show "origin/main:releases/$1.yaml" | yq .digest; }
 running() { kubectl -n "$1" get pods -l app=app -o json | jq -r '[.items[].spec.containers[0].image | split("@")[1]] | unique | join(" ")'; }
-same_as_git() { [ "$(running "$1")" = "$(from_git "$1")" ]; }
+same_as_git() { # Les pods de la version précédente restent environ une minute après un canary.
+  for _ in $(seq 1 25); do [ "$(running "$1")" = "$(from_git "$1")" ] && return; sleep 3; done
+  return 1
+}
 same_everywhere() { [ "$(running staging)" = "$(running prod)" ]; }
 refused() { try_pod "$1" "$2" | grep -q "$3"; }
 accepted() { try_pod prod "$1" | grep -q 'created (server dry run)'; }

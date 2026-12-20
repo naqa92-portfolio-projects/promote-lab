@@ -21,15 +21,15 @@ Le choix de chaque brique, et ce qu'il coûte : [Décisions](decisions.md).
 
 | Mesure | Résultat | Comment la refaire |
 |---|---|---|
-| Du lancement du build à la PR de prod, sans intervention | 5 min 43 | `task release` |
+| Du lancement du build à la PR de prod, sans intervention | 7 min 23 | `task release` |
 | De l'ouverture d'une PR à sa preview | 3 min 38 | label `preview` |
-| Version saine, de la fusion à 100 % du trafic | 82 s, 2 760 requêtes, aucune erreur | `task demo:canary` |
+| Version saine, de la fusion à 100 % du trafic | 82 s, 2 960 requêtes, aucune erreur | `task demo:canary` |
 | Version qui échoue, de la fusion au retrait automatique | 37 s, 21 requêtes en erreur sur 280 | `task demo:broken` |
 | Retour à la version précédente, après la fusion | 19 s | `task demo:rollback` |
 | Installation complète, cluster compris | 3 min 50 | `task up` |
-| Affirmations de cette documentation vérifiées par une commande | 19 sur 19 | `task verify` |
+| Affirmations de cette documentation vérifiées par une commande | 20 sur 20 | `task verify` |
 
-Mesuré le 19 décembre 2026 sur un portable, avec un cluster kind et les runners gratuits de GitHub.
+Mesuré les 19 et 20 décembre 2026 sur un portable, avec un cluster kind et les runners gratuits de GitHub.
 
 ## Lancer le lab
 

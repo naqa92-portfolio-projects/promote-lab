@@ -10,8 +10,8 @@ devbox run -- task status
 
 ```text
 ENV       VERSION  DIGEST                PAGE
-staging   v31      sha256:6d299ea96c7f   http://staging.localtest.me:8088
-prod      v31      sha256:6d299ea96c7f   http://prod.localtest.me:8088
+staging   v37      sha256:f44d057ada90   http://staging.localtest.me:8088
+prod      v37      sha256:f44d057ada90   http://prod.localtest.me:8088
 ```
 
 Le même digest des deux côtés : c'est la même image, octet pour octet.
@@ -23,14 +23,14 @@ devbox run -- task release
 ```
 
 ```text
-   7s  build lancé
- 275s  v31 servie en staging
- 343s  PR de prod ouverte
+   6s  build lancé
+ 341s  v37 reçoit ses premières requêtes en staging
+ 443s  PR de prod ouverte
 ```
 
-Personne n'intervient : la CI construit l'image et la propose en staging, par une PR que GitHub fusionne dès que le contrôle passe. Le test réussi en staging ouvre ensuite la PR de prod.
+Personne n'intervient : la CI construit l'image et la propose en staging, par une PR que GitHub fusionne dès que le contrôle passe. Staging suit le même canary que la prod, puis son test réussi ouvre la PR de prod.
 
-La chaîne s'arrête sur une PR. Elle change la version et son digest, rien d'autre :
+La chaîne s'arrête sur une PR. Elle change la version et son digest ; les migrations aussi, quand la version en apporte :
 
 ![La PR de prod, ouverte par le workflow](img/pr-prod.png)
 
@@ -43,15 +43,15 @@ devbox run -- task demo:canary
 La commande approuve et fusionne la PR, puis interroge la prod quarante fois à chaque ligne. Extrait :
 
 ```text
-   9s  PR 40 fusionnée
-  10s  Healthy      trafic 100/0   40 × v26
-  28s  Paused       trafic 80/20   32 × v26, 8 × v31
-  55s  Progressing  trafic 80/20   32 × v26, 8 × v31
-  82s  Paused       trafic 50/50   21 × v26, 19 × v31
-  91s  Healthy      trafic 100/0   40 × v31
+  19s  PR 45 fusionnée
+  20s  Healthy      trafic 100/0   40 × v31
+  42s  Paused       trafic 80/20   31 × v31, 9 × v37
+  70s  Progressing  trafic 80/20   32 × v31, 8 × v37
+  92s  Paused       trafic 50/50   19 × v31, 21 × v37
+ 101s  Healthy      trafic 100/0   40 × v37
 ```
 
-Le partage annoncé est bien celui que voient les utilisateurs. À la fin, v31 devient la version stable et reprend les 100 %.
+Le partage annoncé est bien celui que voient les utilisateurs. À la fin, v37 devient la version stable et reprend les 100 %.
 
 ![Argo Rollouts pendant l'analyse, à 20 % du trafic](img/canary.png)
 
