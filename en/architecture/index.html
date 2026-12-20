@@ -729,7 +729,7 @@
 <h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">#</a></h1>
 <pre class="mermaid"><code>flowchart LR
   W["&lt;b&gt;PR&lt;/b&gt;&lt;br/&gt;ephemeral preview"] --&gt;|merge| CI["&lt;b&gt;CI&lt;/b&gt;&lt;br/&gt;build, scan&lt;br/&gt;signature"]
-  CI --&gt;|digest| S["&lt;b&gt;staging&lt;/b&gt;&lt;br/&gt;test"]
+  CI --&gt;|digest| S["&lt;b&gt;staging&lt;/b&gt;&lt;br/&gt;canary, test"]
   S --&gt;|"test passed&lt;br/&gt;attestation"| PR{{"&lt;b&gt;PR&lt;/b&gt;&lt;br/&gt;merge"}}
   PR --&gt; K{{"&lt;b&gt;Kyverno&lt;/b&gt;&lt;br/&gt;admission"}}
   K --&gt; P["&lt;b&gt;prod&lt;/b&gt;&lt;br/&gt;canary"]</code></pre>
@@ -783,7 +783,7 @@
 <h2 id="the-journey-of-a-version">The journey of a version<a class="headerlink" href="#the-journey-of-a-version" title="Permanent link">#</a></h2>
 <ol>
 <li><strong>Build</strong>: the application's CI tests, builds, scans, pushes and signs the image, then proposes its digest for staging in a PR, merged as soon as CI passes.</li>
-<li><strong>Staging</strong>: Argo CD applies the change. A Job waits for the right version to answer, loads twenty pages, then puts the <code>staging/smoke</code> status on the deployed commit.</li>
+<li><strong>Staging</strong>: Argo CD applies the change, with the same canary as production. A Job, started in the deployed image, then waits for the right version to answer, loads twenty pages, then puts the <code>staging/smoke</code> status on the deployed commit.</li>
 <li><strong>Proof</strong>: the status triggers <code>promote.yml</code>, which signs a "tested in staging" attestation for that digest and opens the production PR.</li>
 <li><strong>Production</strong>: a person approves and merges. Kyverno checks the signature and the attestation, then the canary starts.</li>
 </ol>
@@ -816,7 +816,7 @@
 </tr>
 </tbody>
 </table>
-<p>Above 5% errors, or with no measurement, all traffic returns to the old version. k6 simulates users continuously: without traffic there would be nothing to measure.</p>
+<p>Above 5% errors, or with no measurement, all traffic returns to the old version. In staging the version stops there: without a passing test, there is no production PR. k6 simulates users continuously: without traffic there would be nothing to measure.</p>
 <h2 id="who-is-allowed-to-do-what">Who is allowed to do what<a class="headerlink" href="#who-is-allowed-to-do-what" title="Permanent link">#</a></h2>
 <table>
 <thead>

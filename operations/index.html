@@ -662,7 +662,7 @@
 
 <h1 id="revenir-en-arriere-corriger-vite">Revenir en arrière, corriger vite<a class="headerlink" href="#revenir-en-arriere-corriger-vite" title="Permanent link">#</a></h1>
 <h2 id="la-nouvelle-version-est-mauvaise">La nouvelle version est mauvaise<a class="headerlink" href="#la-nouvelle-version-est-mauvaise" title="Permanent link">#</a></h2>
-<p><strong>Pendant le canary</strong>, il n'y a rien à faire : le trafic revient seul à l'ancienne version. Git décrit alors une version que la prod ne sert pas. Il faut annuler la PR, sinon le prochain changement de prod repartirait de là.</p>
+<p><strong>Pendant le canary</strong>, il n'y a rien à faire : le trafic revient seul à l'ancienne version. Argo CD relance ensuite la synchronisation quelques fois, sans lui rendre de trafic : la route dans Git envoie tout à l'ancienne. Git décrit alors une version que la prod ne sert pas. Il faut annuler la PR, sinon le prochain changement de prod repartirait de là.</p>
 <p><strong>Après le canary</strong>, annuler la PR de prod :</p>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:rollback
 </code></pre></div>
@@ -705,11 +705,11 @@
 </tr>
 <tr>
 <td>Le canary est annulé</td>
-<td><code>kubectl -n prod describe analysisrun</code> : la valeur mesurée y figure</td>
+<td><code>kubectl -n &lt;env&gt; describe analysisrun</code> : la valeur mesurée y figure</td>
 </tr>
 <tr>
-<td>Aucun nouveau pod en prod</td>
-<td><code>kubectl -n prod get events</code> : le message de Kyverno dit ce qui manque</td>
+<td>Aucun nouveau pod</td>
+<td><code>kubectl -n &lt;env&gt; get events</code> : le message de Kyverno dit ce qui manque</td>
 </tr>
 <tr>
 <td><code>check</code> échoue sur une PR</td>

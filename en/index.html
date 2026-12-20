@@ -685,7 +685,7 @@
 <tbody>
 <tr>
 <td>From build start to the production PR, hands off</td>
-<td>5 min 43 s</td>
+<td>7 min 23 s</td>
 <td><code>task release</code></td>
 </tr>
 <tr>
@@ -695,7 +695,7 @@
 </tr>
 <tr>
 <td>Healthy version, from merge to 100% of traffic</td>
-<td>82 s, 2,760 requests, no error</td>
+<td>82 s, 2,960 requests, no error</td>
 <td><code>task demo:canary</code></td>
 </tr>
 <tr>
@@ -715,12 +715,12 @@
 </tr>
 <tr>
 <td>Claims in this documentation checked by one command</td>
-<td>19 out of 19</td>
+<td>20 out of 20</td>
 <td><code>task verify</code></td>
 </tr>
 </tbody>
 </table>
-<p>Measured on 19 December 2026 on a laptop, with a kind cluster and GitHub's free runners.</p>
+<p>Measured on 19 and 20 December 2026 on a laptop, with a kind cluster and GitHub's free runners.</p>
 <h2 id="run-the-lab">Run the lab<a class="headerlink" href="#run-the-lab" title="Permanent link">#</a></h2>
 <p>Prerequisites: Linux or WSL2, Docker and <a href="https://www.jetify.com/devbox">devbox</a>, which provides the tools at the versions pinned in the repository. Allow 5 GB of memory and four minutes.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/naqa92-portfolio-projects/promote-lab.git

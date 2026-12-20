@@ -662,7 +662,7 @@
 
 <h1 id="rolling-back-fixing-fast">Rolling back, fixing fast<a class="headerlink" href="#rolling-back-fixing-fast" title="Permanent link">#</a></h1>
 <h2 id="the-new-version-is-bad">The new version is bad<a class="headerlink" href="#the-new-version-is-bad" title="Permanent link">#</a></h2>
-<p><strong>During the canary</strong>, there is nothing to do: traffic returns to the old version by itself. Git then describes a version production does not serve. Revert the PR, or the next production change would start from there.</p>
+<p><strong>During the canary</strong>, there is nothing to do: traffic returns to the old version by itself. Argo CD then retries the sync a few times, without giving it any traffic back: the route in Git sends everything to the old one. Git then describes a version production does not serve. Revert the PR, or the next production change would start from there.</p>
 <p><strong>After the canary</strong>, revert the production PR:</p>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:rollback
 </code></pre></div>
@@ -705,11 +705,11 @@
 </tr>
 <tr>
 <td>The canary is aborted</td>
-<td><code>kubectl -n prod describe analysisrun</code>: it holds the measured value</td>
+<td><code>kubectl -n &lt;env&gt; describe analysisrun</code>: it holds the measured value</td>
 </tr>
 <tr>
-<td>No new pod in production</td>
-<td><code>kubectl -n prod get events</code>: Kyverno's message says what is missing</td>
+<td>No new pod</td>
+<td><code>kubectl -n &lt;env&gt; get events</code>: Kyverno's message says what is missing</td>
 </tr>
 <tr>
 <td><code>check</code> fails on a PR</td>

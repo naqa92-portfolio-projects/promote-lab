@@ -776,32 +776,32 @@
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>status
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>ENV       VERSION  DIGEST                PAGE
-staging   v31      sha256:6d299ea96c7f   http://staging.localtest.me:8088
-prod      v31      sha256:6d299ea96c7f   http://prod.localtest.me:8088
+staging   v37      sha256:f44d057ada90   http://staging.localtest.me:8088
+prod      v37      sha256:f44d057ada90   http://prod.localtest.me:8088
 </code></pre></div>
 <p>The same digest on both sides: it is the same image, byte for byte.</p>
 <h2 id="2-a-version-sets-off">2. A version sets off<a class="headerlink" href="#2-a-version-sets-off" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>release
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>   7s  build lancé
- 275s  v31 servie en staging
- 343s  PR de prod ouverte
+<div class="highlight"><pre><span></span><code>   6s  build lancé
+ 341s  v37 reçoit ses premières requêtes en staging
+ 443s  PR de prod ouverte
 </code></pre></div>
 <p>Nobody steps in: CI builds the image and proposes it for staging, in a PR that GitHub merges as soon as the check passes. Once the test passes in staging, the production PR opens.</p>
-<p>The chain stops at a PR. It changes the version and its digest, nothing else:</p>
+<p>The chain stops at a PR. It changes the version and its digest, and the migrations when the version brings some:</p>
 <p><img alt="The production PR, opened by the workflow" src="../../img/pr-prod.png" /></p>
 <h2 id="3-releasing-to-production">3. Releasing to production<a class="headerlink" href="#3-releasing-to-production" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:canary
 </code></pre></div>
 <p>The command approves and merges the PR, then queries production forty times per line. Excerpt:</p>
-<div class="highlight"><pre><span></span><code>   9s  PR 40 fusionnée
-  10s  Healthy      trafic 100/0   40 × v26
-  28s  Paused       trafic 80/20   32 × v26, 8 × v31
-  55s  Progressing  trafic 80/20   32 × v26, 8 × v31
-  82s  Paused       trafic 50/50   21 × v26, 19 × v31
-  91s  Healthy      trafic 100/0   40 × v31
+<div class="highlight"><pre><span></span><code>  19s  PR 45 fusionnée
+  20s  Healthy      trafic 100/0   40 × v31
+  42s  Paused       trafic 80/20   31 × v31, 9 × v37
+  70s  Progressing  trafic 80/20   32 × v31, 8 × v37
+  92s  Paused       trafic 50/50   19 × v31, 21 × v37
+ 101s  Healthy      trafic 100/0   40 × v37
 </code></pre></div>
-<p>The announced split is the one users really see. At the end, v31 becomes the stable version and takes over the 100%.</p>
+<p>The announced split is the one users really see. At the end, v37 becomes the stable version and takes over the 100%.</p>
 <p><img alt="Argo Rollouts during the analysis, at 20% of traffic" src="../../img/canary.png" /></p>
 <h2 id="4-a-failure-staging-could-not-see">4. A failure staging could not see<a class="headerlink" href="#4-a-failure-staging-could-not-see" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:broken

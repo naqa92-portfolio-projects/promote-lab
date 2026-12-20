@@ -602,6 +602,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#staging-deploys-like-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Staging deploys like production
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#an-attestation-on-top-of-the-signature" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -861,6 +872,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#staging-deploys-like-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Staging deploys like production
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#an-attestation-on-top-of-the-signature" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1004,6 +1026,7 @@
 <p><strong>What it costs</strong>: the same YAML exists once per environment. It is generated, never copied by hand.</p>
 <h2 id="the-final-yaml-in-git">The final YAML in Git<a class="headerlink" href="#the-final-yaml-in-git" title="Permanent link">#</a></h2>
 <p>Argo CD can render a Helm chart itself. The lab renders it earlier, during promotion, and commits the result: the production PR shows exactly what will change in the cluster, and a Helm upgrade changes nothing silently.</p>
+<p>Reviewing a GitOps PR means knowing what will change in the cluster, not only in the files. When Argo CD does the rendering, the PR only shows values: <a href="https://github.com/dag-andersen/argocd-diff-preview">argocd-diff-preview</a> then computes the real diff in a throwaway cluster and posts it as a comment. Here it would add nothing, since the PR diff already is the cluster's.</p>
 <p>PR environments are the exception: Argo CD renders their chart itself, because their YAML disappears with them and nobody would review it.</p>
 <p><strong>What it costs</strong>: generated files in the repository, and a CI check so that nobody edits them by hand.</p>
 <h2 id="a-commit-status-to-move-forward">A commit status to move forward<a class="headerlink" href="#a-commit-status-to-move-forward" title="Permanent link">#</a></h2>
@@ -1034,7 +1057,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>What it costs</strong>: a token in the cluster, limited to the statuses of one repository, and about 150 lines of workflow to maintain. Beyond a few services, Kargo becomes the better choice.</p>
+<p><strong>What it costs</strong>: a token in the cluster, limited to the statuses of one repository, and about 150 lines of workflow to maintain. Beyond a few services, Kargo becomes the better choice. It ties the promotion to Argo CD, which costs nothing more once that choice is made.</p>
 <h2 id="prs-even-for-robots">PRs, even for robots<a class="headerlink" href="#prs-even-for-robots" title="Permanent link">#</a></h2>
 <p>The simplest way would be to exempt deploy keys from the <code>main</code> rule. One stolen key would then be enough to write to production. Here nobody is exempt: CI pushes a branch, GitHub turns it into a PR and merges it when the check passes. The administrator, the only maintainer here, can merge their own PR without a second approval, never without the check.</p>
 <p><strong>What it costs</strong>: two PRs per version, and about thirty seconds per environment.</p>
@@ -1044,11 +1067,15 @@
 <h2 id="staging-on-its-own-production-by-a-person">Staging on its own, production by a person<a class="headerlink" href="#staging-on-its-own-production-by-a-person" title="Permanent link">#</a></h2>
 <p>Staging moves as soon as CI passes: waiting for an approval would teach nothing. Production requires an approval, because when to release is a decision, not a test result.</p>
 <p><strong>What it costs</strong>: production falls behind if nobody merges. With good test coverage and a proven canary, this step can go.</p>
+<h2 id="staging-deploys-like-production">Staging deploys like production<a class="headerlink" href="#staging-deploys-like-production" title="Permanent link">#</a></h2>
+<p>A chart change goes through staging before production. If staging used a plain <code>Deployment</code>, the steps, the analysis query and the routing would run for the first time in production. Staging therefore follows the same canary, with simulated traffic, and Kyverno already requires the CI signature there.</p>
+<p>This canary protects nobody, since staging has no users: it rehearses the deployment. It also runs two versions side by side on a database with a past, the reason why <a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/environments/#staging-canary">GitLab has a canary in staging</a>.</p>
+<p><strong>What it costs</strong>: a little over a minute per version, and traffic to simulate. The steps are the same here, because they last a few seconds. In a real production, the production ones get longer to measure real traffic, and the staging ones stay short.</p>
 <h2 id="an-attestation-on-top-of-the-signature">An attestation on top of the signature<a class="headerlink" href="#an-attestation-on-top-of-the-signature" title="Permanent link">#</a></h2>
 <p>The signature says that CI built the image. It does not say it was tested: an image built five minutes ago is signed too. Passing staging is therefore attested separately, and Kyverno requires both in production. Not skipping staging no longer depends on everyone's discipline.</p>
 <p>The attestation lives in a package of the deployment repository. The repository that promotes therefore has no write access to the image.</p>
 <p>An admission check is only worth something while it is there. When Kyverno is stopped, it removes its webhooks and nothing filters any more. A <code>ValidatingAdmissionPolicy</code>, run by the API server itself, therefore rejects every production pod while Kyverno is not checking.</p>
-<p><strong>What it costs</strong>: Kyverno becomes necessary to start a pod in production. In a real production it runs with three replicas.</p>
+<p><strong>What it costs</strong>: Kyverno becomes necessary to start a pod in production. In a real production it runs with three replicas. The attestation proves the test, not the consent of the person who approves: that relies on GitHub's rules.</p>
 <h2 id="a-canary-with-real-traffic-splitting">A canary with real traffic splitting<a class="headerlink" href="#a-canary-with-real-traffic-splitting" title="Permanent link">#</a></h2>
 <p>Without routing, Argo Rollouts approximates 20% by starting one pod in five. The percentage then depends on the number of pods: starting at 1% would take a hundred. Here the gateway really sends 20% of requests to the canary, whatever the number of pods, and measures its errors separately.</p>
 <p>The split goes through Gateway API, the Kubernetes standard, not through Traefik's own resources. Changing the gateway would only affect the measurement query.</p>
@@ -1082,7 +1109,7 @@
 <p>Reverting a version brings its image back, not its schema. A reverse migration would delete data written in the meantime. Every migration therefore stays compatible with the previous version, and CI enforces it by running the production image on the new schema.</p>
 <p><strong>What it costs</strong>: renaming a column takes two versions, one that adds and one that removes.</p>
 <h2 id="developing-without-kubernetes">Developing without Kubernetes<a class="headerlink" href="#developing-without-kubernetes" title="Permanent link">#</a></h2>
-<p>A cluster on every developer's machine costs memory and time, for questions that rarely come up while writing code. Docker Compose runs the same image, with the code mounted inside. Whatever depends on Kubernetes shows up in the preview.</p>
+<p>A cluster on every developer's machine costs memory and time, for questions that rarely come up while writing code. Docker Compose runs the same image, with the code mounted inside. Whatever depends on Kubernetes shows up in the preview, the first deployment off the developer's machine.</p>
 <p><strong>What it costs</strong>: a second file that describes the application. When there are too many services to fit on one machine, Tilt or mirrord take over.</p>
 <h2 id="a-preview-on-demand">A preview on demand<a class="headerlink" href="#a-preview-on-demand" title="Permanent link">#</a></h2>
 <p>One environment per PR makes it possible to try a change before merging it. It is only created when the PR carries a label, because most PRs are reviewed without one. The cluster is the one reading the list of PRs: CI still has no access to the cluster.</p>
@@ -1104,8 +1131,8 @@
 </tr>
 </tbody>
 </table>
-<p>When the PR closes, everything goes: the namespace in the cluster, the images in the registry.</p>
-<p><strong>What it costs</strong>: one read of GitHub every 30 seconds. A webhook replaces it when GitHub can reach Argo CD.</p>
+<p>When the PR closes, everything goes: the namespace in the cluster, the images in the registry. These images have their own package: a cleanup mistake cannot touch the ones running in production.</p>
+<p><strong>What it costs</strong>: one read of GitHub every 30 seconds, replaced by a webhook when GitHub can reach Argo CD. Two changes also meet Kubernetes only in staging: a PR without the label, and a PR on the chart, because previews use the one from <code>main</code>.</p>
 <h2 id="a-single-cluster">A single cluster<a class="headerlink" href="#a-single-cluster" title="Permanent link">#</a></h2>
 <p>A lab choice: everything fits on a laptop and starts in four minutes. The subject is the journey of a version, and it would be the same with one cluster per environment.</p>
 <p><strong>In a real production</strong>, production has its own cluster, so that a Kubernetes upgrade does not hit everything at once. Each cluster then has its own Argo CD, reading its <code>deploy/&lt;env&gt;</code> folder. The repository, the promotion and the attestation stay the same.</p>
@@ -1113,7 +1140,7 @@
 <p>A high or critical CVE that has a fix stops CI. Blocking one without a fix would help nobody. The scan runs before the push: a rejected image exists in no registry.</p>
 <p><strong>What it costs</strong>: a CVE published one morning can block an unrelated change. That is intended: Renovate proposes the update, and fixing it comes first.</p>
 <h2 id="what-about-flux">What about Flux?<a class="headerlink" href="#what-about-flux" title="Permanent link">#</a></h2>
-<p>The journey does not depend on Argo CD. The repository, the promotion, the attestation and Kyverno would stay the same. What would change:</p>
+<p>The journey does not depend on Argo CD. The repository, the promotion, the attestation and Kyverno would stay the same. With several services, the GitHub Actions workflow would remain the choice, since Kargo is made for Argo CD. What would change:</p>
 <table>
 <thead>
 <tr>
@@ -1129,6 +1156,10 @@
 <tr>
 <td>Job started after the sync</td>
 <td>the same Job, applied by a <code>Kustomization</code> that depends on the first</td>
+</tr>
+<tr>
+<td>Readable diff in the PR, the YAML being already rendered</td>
+<td>the same, or <a href="https://github.com/home-operations/flate">flate</a> with <a href="https://github.com/home-operations/konflate">konflate</a> when Flux does the rendering; <code>flux diff kustomization</code> needs access to the cluster and does not render the content of <code>HelmRelease</code> objects</td>
 </tr>
 <tr>
 <td>Status posted by the Job</td>
