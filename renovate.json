@@ -20,7 +20,9 @@
     "**/test/**",
     "**/tests/**",
     "**/__fixtures__/**",
-    "deploy/**"
+    "deploy/**",
+    ".github/workflows/secrets-scan.yml",
+    ".github/actions/secrets-scan/action.yml"
   ],
   "customManagers": [
     {
