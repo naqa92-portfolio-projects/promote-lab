@@ -2,7 +2,7 @@
 
 ## La nouvelle version est mauvaise
 
-**Pendant le canary**, il n'y a rien à faire : le trafic revient seul à l'ancienne version. Git décrit alors une version que la prod ne sert pas. Il faut annuler la PR, sinon le prochain changement de prod repartirait de là.
+**Pendant le canary**, il n'y a rien à faire : le trafic revient seul à l'ancienne version. Argo CD relance ensuite la synchronisation quelques fois, sans lui rendre de trafic : la route dans Git envoie tout à l'ancienne. Git décrit alors une version que la prod ne sert pas. Il faut annuler la PR, sinon le prochain changement de prod repartirait de là.
 
 **Après le canary**, annuler la PR de prod :
 
@@ -30,6 +30,6 @@ Cela demande deux habitudes :
 | La preview ne répond pas | `kubectl -n pr-<n> get pods` : `ImagePullBackOff` tant que la CI de la PR n'a pas publié l'image |
 | La PR de prod ne s'ouvre pas | l'onglet Actions, workflow `promote` |
 | Le déploiement attend, aucun nouveau pod | `kubectl -n <env> describe atlasmigration app` : le message de PostgreSQL y figure |
-| Le canary est annulé | `kubectl -n prod describe analysisrun` : la valeur mesurée y figure |
-| Aucun nouveau pod en prod | `kubectl -n prod get events` : le message de Kyverno dit ce qui manque |
+| Le canary est annulé | `kubectl -n <env> describe analysisrun` : la valeur mesurée y figure |
+| Aucun nouveau pod | `kubectl -n <env> get events` : le message de Kyverno dit ce qui manque |
 | `check` échoue sur une PR | `deploy/` ne vient pas du chart : lancer `./scripts/render.sh <env>` |

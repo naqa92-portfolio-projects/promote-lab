@@ -59,7 +59,8 @@ spec:
         automated:
           prune: true
           selfHeal: true
-      # Pendant un canary, c'est Argo Rollouts qui règle la part de trafic.
+      # Pendant un canary, c'est Argo Rollouts qui règle la part de trafic. Sans RespectIgnoreDifferences :
+      # il recopierait toute la route du cluster, et un changement de route dans Git ne s'appliquerait plus.
       ignoreDifferences:
         - group: gateway.networking.k8s.io
           kind: HTTPRoute

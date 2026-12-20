@@ -21,15 +21,15 @@ Why each component was chosen, and what it costs: [Decisions](decisions.md).
 
 | Measurement | Result | How to repeat it |
 |---|---|---|
-| From build start to the production PR, hands off | 5 min 43 s | `task release` |
+| From build start to the production PR, hands off | 7 min 23 s | `task release` |
 | From opening a PR to its preview | 3 min 38 s | `preview` label |
-| Healthy version, from merge to 100% of traffic | 82 s, 2,760 requests, no error | `task demo:canary` |
+| Healthy version, from merge to 100% of traffic | 82 s, 2,960 requests, no error | `task demo:canary` |
 | Failing version, from merge to automatic withdrawal | 37 s, 21 failed requests out of 280 | `task demo:broken` |
 | Back to the previous version, after the merge | 19 s | `task demo:rollback` |
 | Full installation, cluster included | 3 min 50 s | `task up` |
-| Claims in this documentation checked by one command | 19 out of 19 | `task verify` |
+| Claims in this documentation checked by one command | 20 out of 20 | `task verify` |
 
-Measured on 19 December 2026 on a laptop, with a kind cluster and GitHub's free runners.
+Measured on 19 and 20 December 2026 on a laptop, with a kind cluster and GitHub's free runners.
 
 ## Run the lab
 

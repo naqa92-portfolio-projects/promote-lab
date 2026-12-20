@@ -23,5 +23,6 @@ Ce que le lab laisse dehors pour rester lisible, et ce qui justifierait de l'ajo
 | Copie anonymisée des données dans les previews | des migrations dont le risque dépend du volume ou du contenu réel |
 | Nouveau scan avant la prod | des versions qui restent plusieurs jours en staging |
 | Passage d'urgence signé | une astreinte qui doit pouvoir sauter staging, avec une seconde approbation et une attestation qui le dit |
+| Approbation signée, exigée par Kyverno | un contexte réglementé, où l'accord d'une personne doit se prouver sans dépendre de GitHub |
 | Correctif depuis la version de prod | des livraisons espacées, où `main` a déjà beaucoup avancé |
 | Provenance SLSA | des images consommées par d'autres équipes ou d'autres entreprises |

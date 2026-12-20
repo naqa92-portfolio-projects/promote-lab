@@ -23,5 +23,6 @@ What the lab leaves out to stay readable, and what would justify adding it. The 
 | Anonymised copy of the data in previews | migrations whose risk depends on real volume or content |
 | New scan before production | versions that stay in staging for days |
 | Signed emergency path | an on-call team that must be able to skip staging, with a second approval and an attestation that says so |
+| Signed approval, required by Kyverno | a regulated context, where a person's consent must be provable without relying on GitHub |
 | Fix from the production version | releases far apart, with `main` already well ahead |
 | SLSA provenance | images used by other teams or other companies |

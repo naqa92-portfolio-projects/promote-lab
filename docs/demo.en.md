@@ -10,8 +10,8 @@ devbox run -- task status
 
 ```text
 ENV       VERSION  DIGEST                PAGE
-staging   v31      sha256:6d299ea96c7f   http://staging.localtest.me:8088
-prod      v31      sha256:6d299ea96c7f   http://prod.localtest.me:8088
+staging   v37      sha256:f44d057ada90   http://staging.localtest.me:8088
+prod      v37      sha256:f44d057ada90   http://prod.localtest.me:8088
 ```
 
 The same digest on both sides: it is the same image, byte for byte.
@@ -23,14 +23,14 @@ devbox run -- task release
 ```
 
 ```text
-   7s  build lancé
- 275s  v31 servie en staging
- 343s  PR de prod ouverte
+   6s  build lancé
+ 341s  v37 reçoit ses premières requêtes en staging
+ 443s  PR de prod ouverte
 ```
 
 Nobody steps in: CI builds the image and proposes it for staging, in a PR that GitHub merges as soon as the check passes. Once the test passes in staging, the production PR opens.
 
-The chain stops at a PR. It changes the version and its digest, nothing else:
+The chain stops at a PR. It changes the version and its digest, and the migrations when the version brings some:
 
 ![The production PR, opened by the workflow](img/pr-prod.png)
 
@@ -43,15 +43,15 @@ devbox run -- task demo:canary
 The command approves and merges the PR, then queries production forty times per line. Excerpt:
 
 ```text
-   9s  PR 40 fusionnée
-  10s  Healthy      trafic 100/0   40 × v26
-  28s  Paused       trafic 80/20   32 × v26, 8 × v31
-  55s  Progressing  trafic 80/20   32 × v26, 8 × v31
-  82s  Paused       trafic 50/50   21 × v26, 19 × v31
-  91s  Healthy      trafic 100/0   40 × v31
+  19s  PR 45 fusionnée
+  20s  Healthy      trafic 100/0   40 × v31
+  42s  Paused       trafic 80/20   31 × v31, 9 × v37
+  70s  Progressing  trafic 80/20   32 × v31, 8 × v37
+  92s  Paused       trafic 50/50   19 × v31, 21 × v37
+ 101s  Healthy      trafic 100/0   40 × v37
 ```
 
-The announced split is the one users really see. At the end, v31 becomes the stable version and takes over the 100%.
+The announced split is the one users really see. At the end, v37 becomes the stable version and takes over the 100%.
 
 ![Argo Rollouts during the analysis, at 20% of traffic](img/canary.png)
 

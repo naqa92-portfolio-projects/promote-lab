@@ -3,7 +3,7 @@
 ```mermaid
 flowchart LR
   W["<b>PR</b><br/>ephemeral preview"] -->|merge| CI["<b>CI</b><br/>build, scan<br/>signature"]
-  CI -->|digest| S["<b>staging</b><br/>test"]
+  CI -->|digest| S["<b>staging</b><br/>canary, test"]
   S -->|"test passed<br/>attestation"| PR{{"<b>PR</b><br/>merge"}}
   PR --> K{{"<b>Kyverno</b><br/>admission"}}
   K --> P["<b>prod</b><br/>canary"]
@@ -31,7 +31,7 @@ Promoting means copying the staging version to production and rendering again. A
 ## The journey of a version
 
 1. **Build**: the application's CI tests, builds, scans, pushes and signs the image, then proposes its digest for staging in a PR, merged as soon as CI passes.
-2. **Staging**: Argo CD applies the change. A Job waits for the right version to answer, loads twenty pages, then puts the `staging/smoke` status on the deployed commit.
+2. **Staging**: Argo CD applies the change, with the same canary as production. A Job, started in the deployed image, then waits for the right version to answer, loads twenty pages, then puts the `staging/smoke` status on the deployed commit.
 3. **Proof**: the status triggers `promote.yml`, which signs a "tested in staging" attestation for that digest and opens the production PR.
 4. **Production**: a person approves and merges. Kyverno checks the signature and the attestation, then the canary starts.
 
@@ -48,7 +48,7 @@ Before all that, an application PR can get its own environment: see [Before the 
 | 50% | for 15 s |
 | 100% | the old version is stopped |
 
-Above 5% errors, or with no measurement, all traffic returns to the old version. k6 simulates users continuously: without traffic there would be nothing to measure.
+Above 5% errors, or with no measurement, all traffic returns to the old version. In staging the version stops there: without a passing test, there is no production PR. k6 simulates users continuously: without traffic there would be nothing to measure.
 
 ## Who is allowed to do what
 
