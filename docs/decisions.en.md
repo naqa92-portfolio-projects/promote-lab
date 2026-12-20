@@ -43,7 +43,7 @@ The test runs in the cluster, where the application is reachable, and puts its r
 | Kargo | does all of this, with a UI, but adds a controller and its concepts for a single application |
 | GitOps Promoter | opens one PR per environment; more useful when there are many |
 
-**What it costs**: a token in the cluster, limited to the statuses of one repository, and about 150 lines of workflow to maintain. Beyond a few services, Kargo becomes the better choice. It ties the promotion to Argo CD, which costs nothing more once that choice is made.
+**What it costs**: a token in the cluster, limited to the statuses of one repository, and about 150 lines of workflow to maintain. Beyond a few services, Kargo becomes the better choice. It also tracks the health of Argo CD `Application` objects, one more advantage once that choice is made.
 
 ## PRs, even for robots
 
@@ -147,14 +147,31 @@ A high or critical CVE that has a fix stops CI. Blocking one without a fix would
 
 ## What about Flux?
 
-The journey does not depend on Argo CD. The repository, the promotion, the attestation and Kyverno would stay the same. With several services, the GitHub Actions workflow would remain the choice, since Kargo is made for Argo CD. What would change:
+Promotion by PR, the attestation and the Kyverno policies would not change. The rest of this section comes from the documentation and code of Flux, Flux Operator and Flagger: nothing was tried in this lab.
 
 | Here | With Flux |
 |---|---|
-| ApplicationSet | one `Kustomization` per environment |
-| Job started after the sync | the same Job, applied by a `Kustomization` that depends on the first |
+| Order database, migrations, application, test: `sync-wave` and `PostSync` | one subfolder and one `Kustomization` per step, linked by `dependsOn`, or a ResourceSet with steps (Flux Operator) |
+| ApplicationSet for the environments | a series of `Kustomization` objects per environment |
+| ApplicationSet for the previews | a ResourceSet and a `ResourceSetInputProvider` of type `GitHubPullRequest`, filtered by label (Flux Operator) |
+| AppProject limited to `pr-*` | one ServiceAccount per preview, limited to its namespace: Kubernetes RBAC does not accept patterns |
+| `Prune=false,Delete=false` on the database | the `kustomize.toolkit.fluxcd.io/prune: disabled` annotation |
+| `AtlasMigration` health in Lua | the same rule in CEL in `healthCheckExprs`, rollback included |
+| `ignoreDifferences` on the `HTTPRoute` weights | `.spec.ignore` with Argo Rollouts; not needed with Flagger, which creates the `HTTPRoute` |
+| Test Job | the same, except for reading the commit: `smoke.py` reads it from the `Application`, it would read it from the application's `Kustomization`, with the matching permission |
+| Status posted by the Job | the same, or the notification-controller: `commitStatusExpr` sets the `staging/smoke` context, but `promote.yml` also checks the sender, which depends on the token |
 | Readable diff in the PR, the YAML being already rendered | the same, or [flate](https://github.com/home-operations/flate) with [konflate](https://github.com/home-operations/konflate) when Flux does the rendering; `flux diff kustomization` needs access to the cluster and does not render the content of `HelmRelease` objects |
-| Status posted by the Job | also possible with the notification-controller, which writes commit statuses |
-| Argo Rollouts | Flagger, or Argo Rollouts, which also works without Argo CD |
+| Argo Rollouts | Argo Rollouts, which works without Argo CD, with a `healthCheckExprs` rule so that Flux waits for the end of the `Rollout`; or Flagger |
 
-Argo CD was chosen for its UI, which shows the state of each environment without a command line, and because it is the most requested. Flux makes sense when nobody needs a UI: it is lighter and relies directly on Kubernetes permissions.
+**Flagger** is part of the Flux project, but it would take more rewriting:
+
+- A `Deployment` and a `Canary` replace the `Rollout`. Flagger creates the Services and the `HTTPRoute`: those of the chart go away.
+- The `AnalysisTemplate` becomes a `MetricTemplate`, and the Gateway API plugin of Argo Rollouts goes away.
+- The staging test must wait for the end of the `Canary`. Before that, the `app` Service still answers with the old version, and the test fails after 60 seconds.
+- Its documentation offers no equivalent to `rollbackWindow`: reverting a version already promoted goes through the steps again, except with `skipAnalysis`. The 19-second rollback is therefore not guaranteed.
+
+In this lab, Argo Rollouts would therefore remain the choice even with Flux: less to rewrite, and a fast rollback.
+
+With several services, promotion would stay in GitHub Actions. Kargo can work without Argo CD, by writing to Git, but it then loses the health tracking it has with Argo CD `Application` objects: its documentation describes nothing similar for Flux.
+
+Argo CD was chosen because it is the most requested, and because the order, the test, the previews and the UI fit in it without another component. Flux is just as defensible: it relies directly on Kubernetes permissions, and Flux Operator brings it previews and a web UI.
