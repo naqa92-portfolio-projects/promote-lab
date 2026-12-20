@@ -1131,7 +1131,7 @@
 </tr>
 </tbody>
 </table>
-<p>À la fermeture de la PR, tout disparaît : le namespace dans le cluster, les images dans le registre. Ces images ont leur propre package : une erreur de nettoyage ne peut pas toucher celles qui sont en prod.</p>
+<p>À la fermeture de la PR, tout disparaît : le namespace dans le cluster, les images dans le registre. Ces images ont leur propre package : une erreur de nettoyage ne peut pas toucher celles qui sont en prod. Sur le package de prod, la CI a le rôle <em>Write</em> et non <em>Admin</em>, donné par défaut : elle publie, mais ne peut rien supprimer. Ce rôle se règle dans l'interface de GitHub.</p>
 <p><strong>Ce que ça coûte</strong> : une lecture de GitHub toutes les 30 secondes, qu'un webhook remplace quand GitHub peut joindre Argo CD. Deux changements découvrent aussi Kubernetes en staging seulement : une PR sans label, et une PR sur le chart, car les previews utilisent celui de <code>main</code>.</p>
 <h2 id="un-seul-cluster">Un seul cluster<a class="headerlink" href="#un-seul-cluster" title="Permanent link">#</a></h2>
 <p>Un choix de lab : tout tient sur un portable et démarre en quatre minutes. Le sujet est le parcours d'une version, et il serait le même avec un cluster par environnement.</p>

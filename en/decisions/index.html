@@ -1131,7 +1131,7 @@
 </tr>
 </tbody>
 </table>
-<p>When the PR closes, everything goes: the namespace in the cluster, the images in the registry. These images have their own package: a cleanup mistake cannot touch the ones running in production.</p>
+<p>When the PR closes, everything goes: the namespace in the cluster, the images in the registry. These images have their own package: a cleanup mistake cannot touch the ones running in production. On the production package, CI has the <em>Write</em> role instead of the default <em>Admin</em>: it publishes but cannot delete anything. This role is set in GitHub's interface.</p>
 <p><strong>What it costs</strong>: one read of GitHub every 30 seconds, replaced by a webhook when GitHub can reach Argo CD. Two changes also meet Kubernetes only in staging: a PR without the label, and a PR on the chart, because previews use the one from <code>main</code>.</p>
 <h2 id="a-single-cluster">A single cluster<a class="headerlink" href="#a-single-cluster" title="Permanent link">#</a></h2>
 <p>A lab choice: everything fits on a laptop and starts in four minutes. The subject is the journey of a version, and it would be the same with one cluster per environment.</p>
