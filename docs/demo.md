@@ -61,7 +61,7 @@ Le partage annoncé est bien celui que voient les utilisateurs. À la fin, v37 d
 devbox run -- task demo:broken
 ```
 
-La même image, avec une configuration de prod qui fait échouer 30 % des pages. Staging n'utilise pas cette configuration : son test reste vert.
+**Panne provoquée.** J’ai conservé l’image testée et réglé la configuration de prod pour faire échouer 30 % des requêtes sur le canary. Staging utilisait une autre configuration, son test ne pouvait donc pas détecter cette panne. Au premier palier, la passerelle n’envoyait que 20 % du trafic au canary.
 
 ```text
   52s  PR 20 fusionnée
@@ -79,7 +79,7 @@ Le canary est retiré 37 secondes après la fusion, sans intervention. Seules le
 devbox run -- task demo:rollback
 ```
 
-Le canary a protégé les utilisateurs, mais Git décrit toujours la configuration cassée. La commande annule la PR :
+**Pourquoi j’ai annulé la PR.** Les 40 requêtes arrivaient déjà sur v5, mais le déploiement restait `Degraded`. Le retrait du trafic laissait la configuration fautive dans Git, la source que lit Argo CD. J’ai annulé la PR pour rétablir l’état désiré. Le dernier contrôle montre à la fois `Healthy` et 40 réponses de v5.
 
 ```text
    1s  à annuler : demo: configuration de prod qui échoue (#20)

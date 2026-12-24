@@ -1,10 +1,20 @@
 # promote-lab
 
-Le développement se fait sur le poste et dans une preview par PR. Après la fusion, une image de conteneur est construite une seule fois, puis passe de staging à la prod sans jamais être reconstruite. Git dit ce qui tourne où, staging prouve que la version marche avant de la laisser avancer, et la prod refuse toute image qui n'est pas passée par staging.
+## Ce que j’ai construit
+
+Dans ce lab personnel, je voulais pouvoir prouver que l’image déployée en prod était celle testée en staging. J’ai construit une chaîne GitOps où le test de staging produit une attestation que le cluster vérifie avant d’accepter l’image. [Voir le parcours](architecture.md).
+
+## Pourquoi ce choix
+
+Je construis l’image une seule fois et je promeus son digest. Une reconstruction pourrait embarquer une autre dépendance. En contrepartie, les différences entre environnements passent par la configuration. [Décisions](decisions.md).
+
+## Ce qui a cassé
+
+J’ai volontairement cassé la configuration de prod. Le test de staging restait vert. Argo Rollouts a retiré le canary en 37 secondes après la fusion (`task demo:broken`). J’ai ensuite annulé le changement dans Git pour retirer la configuration fautive. [Diagnostic et retour à la normale](demo.md#4-une-panne-que-staging-ne-pouvait-pas-voir).
 
 ![La PR de prod : une version et un digest changent, rien d'autre](img/pr-prod.png)
 
-## Ce que le lab montre
+## Explorer le lab
 
 - **Une seule image** : staging et la prod affichent le même digest. Seule leur configuration diffère.
 - **Un essai avant la fusion** : sur le poste sans Kubernetes, puis dans un [environnement créé par la PR](development.md).
@@ -14,8 +24,6 @@ Le développement se fait sur le poste et dans une preview par PR. Après la fus
 - **Une mise en prod progressive** : 20 % du trafic, une analyse des erreurs, puis le reste. Une version qui échoue est retirée seule.
 - **Un retour arrière banal** : annuler la PR de prod.
 - **Une base qui évolue sans coupure** : les [migrations](database.md) passent avant l'application, et la CI refuse celle qui casserait la version en place.
-
-Le choix de chaque brique, et ce qu'il coûte : [Décisions](decisions.md).
 
 ## En chiffres
 

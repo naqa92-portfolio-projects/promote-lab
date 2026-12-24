@@ -1,10 +1,20 @@
 # promote-lab
 
-Development happens on the laptop and in one preview per PR. After the merge, a container image is built once, then moves from staging to production without ever being rebuilt. Git says what runs where, staging proves the version works before letting it through, and production rejects any image that has not been through staging.
+## What I built
+
+In this personal lab I wanted proof that production runs the image tested in staging. I built a GitOps pipeline where the staging test produces an attestation the cluster checks before admitting the image. [Follow the request](architecture.md).
+
+## Why I chose this design
+
+I build once and promote the image digest. A rebuild could pick up a different dependency. The trade-off is that all environment differences must live in configuration. [Design decisions](decisions.md).
+
+## What broke
+
+I deliberately broke the production configuration. Staging still passed. Argo Rollouts withdrew the canary 37 seconds after the merge (`task demo:broken`). I then reverted the change in Git to remove the faulty configuration. [Diagnosis and recovery](demo.md#4-a-failure-staging-could-not-see).
 
 ![The production PR: one version and one digest change, nothing else](img/pr-prod.png)
 
-## What the lab shows
+## Explore the lab
 
 - **A single image**: staging and production show the same digest. Only their configuration differs.
 - **A trial before the merge**: on your machine without Kubernetes, then in an [environment created by the PR](development.md).
@@ -14,8 +24,6 @@ Development happens on the laptop and in one preview per PR. After the merge, a 
 - **Progressive delivery**: 20% of traffic, an error analysis, then the rest. A failing version is withdrawn automatically.
 - **An uneventful rollback**: revert the production PR.
 - **A database that changes without downtime**: [migrations](database.md) run before the application, and CI refuses one that would break the version in place.
-
-Why each component was chosen, and what it costs: [Decisions](decisions.md).
 
 ## In numbers
 
