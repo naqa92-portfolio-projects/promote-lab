@@ -806,7 +806,7 @@ prod      v37      sha256:f44d057ada90   http://prod.localtest.me:8088
 <h2 id="4-une-panne-que-staging-ne-pouvait-pas-voir">4. Une panne que staging ne pouvait pas voir<a class="headerlink" href="#4-une-panne-que-staging-ne-pouvait-pas-voir" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:broken
 </code></pre></div>
-<p>La même image, avec une configuration de prod qui fait échouer 30 % des pages. Staging n'utilise pas cette configuration : son test reste vert.</p>
+<p><strong>Panne provoquée.</strong> J’ai conservé l’image testée et réglé la configuration de prod pour faire échouer 30 % des requêtes sur le canary. Staging utilisait une autre configuration, son test ne pouvait donc pas détecter cette panne. Au premier palier, la passerelle n’envoyait que 20 % du trafic au canary.</p>
 <div class="highlight"><pre><span></span><code>  52s  PR 20 fusionnée
   58s  Paused       trafic 80/20   3 × erreur, 37 × v5
   80s  Paused       trafic 80/20   4 × erreur, 36 × v5
@@ -817,7 +817,7 @@ prod      v37      sha256:f44d057ada90   http://prod.localtest.me:8088
 <h2 id="5-remettre-git-daccord-avec-la-prod">5. Remettre Git d'accord avec la prod<a class="headerlink" href="#5-remettre-git-daccord-avec-la-prod" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:rollback
 </code></pre></div>
-<p>Le canary a protégé les utilisateurs, mais Git décrit toujours la configuration cassée. La commande annule la PR :</p>
+<p><strong>Pourquoi j’ai annulé la PR.</strong> Les 40 requêtes arrivaient déjà sur v5, mais le déploiement restait <code>Degraded</code>. Le retrait du trafic laissait la configuration fautive dans Git, la source que lit Argo CD. J’ai annulé la PR pour rétablir l’état désiré. Le dernier contrôle montre à la fois <code>Healthy</code> et 40 réponses de v5.</p>
 <div class="highlight"><pre><span></span><code>   1s  à annuler : demo: configuration de prod qui échoue (#20)
   45s  PR 21 fusionnée
   50s  Healthy      trafic 100/0   40 × v5

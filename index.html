@@ -350,10 +350,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ce-que-le-lab-montre" class="md-nav__link">
+  <a href="#ce-que-jai-construit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ce que le lab montre
+        Ce que j’ai construit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pourquoi-ce-choix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pourquoi ce choix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ce-qui-a-casse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ce qui a cassé
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explorer-le-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explorer le lab
       
     </span>
   </a>
@@ -606,10 +639,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#ce-que-le-lab-montre" class="md-nav__link">
+  <a href="#ce-que-jai-construit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ce que le lab montre
+        Ce que j’ai construit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pourquoi-ce-choix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pourquoi ce choix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ce-qui-a-casse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ce qui a cassé
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explorer-le-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explorer le lab
       
     </span>
   </a>
@@ -659,9 +725,14 @@
 
 
 <h1 id="promote-lab">promote-lab<a class="headerlink" href="#promote-lab" title="Permanent link">#</a></h1>
-<p>Le développement se fait sur le poste et dans une preview par PR. Après la fusion, une image de conteneur est construite une seule fois, puis passe de staging à la prod sans jamais être reconstruite. Git dit ce qui tourne où, staging prouve que la version marche avant de la laisser avancer, et la prod refuse toute image qui n'est pas passée par staging.</p>
+<h2 id="ce-que-jai-construit">Ce que j’ai construit<a class="headerlink" href="#ce-que-jai-construit" title="Permanent link">#</a></h2>
+<p>Dans ce lab personnel, je voulais pouvoir prouver que l’image déployée en prod était celle testée en staging. J’ai construit une chaîne GitOps où le test de staging produit une attestation que le cluster vérifie avant d’accepter l’image. <a href="architecture/">Voir le parcours</a>.</p>
+<h2 id="pourquoi-ce-choix">Pourquoi ce choix<a class="headerlink" href="#pourquoi-ce-choix" title="Permanent link">#</a></h2>
+<p>Je construis l’image une seule fois et je promeus son digest. Une reconstruction pourrait embarquer une autre dépendance. En contrepartie, les différences entre environnements passent par la configuration. <a href="decisions/">Décisions</a>.</p>
+<h2 id="ce-qui-a-casse">Ce qui a cassé<a class="headerlink" href="#ce-qui-a-casse" title="Permanent link">#</a></h2>
+<p>J’ai volontairement cassé la configuration de prod. Le test de staging restait vert. Argo Rollouts a retiré le canary en 37 secondes après la fusion (<code>task demo:broken</code>). J’ai ensuite annulé le changement dans Git pour retirer la configuration fautive. <a href="demo/#4-une-panne-que-staging-ne-pouvait-pas-voir">Diagnostic et retour à la normale</a>.</p>
 <p><img alt="La PR de prod : une version et un digest changent, rien d'autre" src="img/pr-prod.png" /></p>
-<h2 id="ce-que-le-lab-montre">Ce que le lab montre<a class="headerlink" href="#ce-que-le-lab-montre" title="Permanent link">#</a></h2>
+<h2 id="explorer-le-lab">Explorer le lab<a class="headerlink" href="#explorer-le-lab" title="Permanent link">#</a></h2>
 <ul>
 <li><strong>Une seule image</strong> : staging et la prod affichent le même digest. Seule leur configuration diffère.</li>
 <li><strong>Un essai avant la fusion</strong> : sur le poste sans Kubernetes, puis dans un <a href="development/">environnement créé par la PR</a>.</li>
@@ -672,7 +743,6 @@
 <li><strong>Un retour arrière banal</strong> : annuler la PR de prod.</li>
 <li><strong>Une base qui évolue sans coupure</strong> : les <a href="database/">migrations</a> passent avant l'application, et la CI refuse celle qui casserait la version en place.</li>
 </ul>
-<p>Le choix de chaque brique, et ce qu'il coûte : <a href="decisions/">Décisions</a>.</p>
 <h2 id="en-chiffres">En chiffres<a class="headerlink" href="#en-chiffres" title="Permanent link">#</a></h2>
 <table>
 <thead>

@@ -806,7 +806,7 @@ prod      v37      sha256:f44d057ada90   http://prod.localtest.me:8088
 <h2 id="4-a-failure-staging-could-not-see">4. A failure staging could not see<a class="headerlink" href="#4-a-failure-staging-could-not-see" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:broken
 </code></pre></div>
-<p>The same image, with a production configuration that makes 30% of pages fail. Staging does not use that configuration: its test stays green.</p>
+<p><strong>Injected failure.</strong> I kept the tested image and deliberately configured production to fail 30% of page requests on the canary. Staging used a different configuration, so its successful test could not catch this. The gateway initially sent only 20% of traffic to the canary.</p>
 <div class="highlight"><pre><span></span><code>  52s  PR 20 fusionnée
   58s  Paused       trafic 80/20   3 × erreur, 37 × v5
   80s  Paused       trafic 80/20   4 × erreur, 36 × v5
@@ -817,7 +817,7 @@ prod      v37      sha256:f44d057ada90   http://prod.localtest.me:8088
 <h2 id="5-bringing-git-back-in-line-with-production">5. Bringing Git back in line with production<a class="headerlink" href="#5-bringing-git-back-in-line-with-production" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>demo:rollback
 </code></pre></div>
-<p>The canary protected users, but Git still describes the broken configuration. The command reverts the PR:</p>
+<p><strong>Why I reverted the PR.</strong> All 40 requests were already reaching v5, but the rollout was still <code>Degraded</code>. Routing traffic back had left the faulty configuration in Git, the source Argo CD reads. I reverted the PR to restore the desired state. The final check shows both <code>Healthy</code> and 40 responses from v5.</p>
 <div class="highlight"><pre><span></span><code>   1s  à annuler : demo: configuration de prod qui échoue (#20)
   45s  PR 21 fusionnée
   50s  Healthy      trafic 100/0   40 × v5

@@ -350,10 +350,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-the-lab-shows" class="md-nav__link">
+  <a href="#what-i-built" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What the lab shows
+        What I built
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-i-chose-this-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why I chose this design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-broke" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What broke
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explore-the-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explore the lab
       
     </span>
   </a>
@@ -606,10 +639,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-the-lab-shows" class="md-nav__link">
+  <a href="#what-i-built" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What the lab shows
+        What I built
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-i-chose-this-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why I chose this design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-broke" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What broke
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#explore-the-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explore the lab
       
     </span>
   </a>
@@ -659,9 +725,14 @@
 
 
 <h1 id="promote-lab">promote-lab<a class="headerlink" href="#promote-lab" title="Permanent link">#</a></h1>
-<p>Development happens on the laptop and in one preview per PR. After the merge, a container image is built once, then moves from staging to production without ever being rebuilt. Git says what runs where, staging proves the version works before letting it through, and production rejects any image that has not been through staging.</p>
+<h2 id="what-i-built">What I built<a class="headerlink" href="#what-i-built" title="Permanent link">#</a></h2>
+<p>In this personal lab I wanted proof that production runs the image tested in staging. I built a GitOps pipeline where the staging test produces an attestation the cluster checks before admitting the image. <a href="architecture/">Follow the request</a>.</p>
+<h2 id="why-i-chose-this-design">Why I chose this design<a class="headerlink" href="#why-i-chose-this-design" title="Permanent link">#</a></h2>
+<p>I build once and promote the image digest. A rebuild could pick up a different dependency. The trade-off is that all environment differences must live in configuration. <a href="decisions/">Design decisions</a>.</p>
+<h2 id="what-broke">What broke<a class="headerlink" href="#what-broke" title="Permanent link">#</a></h2>
+<p>I deliberately broke the production configuration. Staging still passed. Argo Rollouts withdrew the canary 37 seconds after the merge (<code>task demo:broken</code>). I then reverted the change in Git to remove the faulty configuration. <a href="demo/#4-a-failure-staging-could-not-see">Diagnosis and recovery</a>.</p>
 <p><img alt="The production PR: one version and one digest change, nothing else" src="../img/pr-prod.png" /></p>
-<h2 id="what-the-lab-shows">What the lab shows<a class="headerlink" href="#what-the-lab-shows" title="Permanent link">#</a></h2>
+<h2 id="explore-the-lab">Explore the lab<a class="headerlink" href="#explore-the-lab" title="Permanent link">#</a></h2>
 <ul>
 <li><strong>A single image</strong>: staging and production show the same digest. Only their configuration differs.</li>
 <li><strong>A trial before the merge</strong>: on your machine without Kubernetes, then in an <a href="development/">environment created by the PR</a>.</li>
@@ -672,7 +743,6 @@
 <li><strong>An uneventful rollback</strong>: revert the production PR.</li>
 <li><strong>A database that changes without downtime</strong>: <a href="database/">migrations</a> run before the application, and CI refuses one that would break the version in place.</li>
 </ul>
-<p>Why each component was chosen, and what it costs: <a href="decisions/">Decisions</a>.</p>
 <h2 id="in-numbers">In numbers<a class="headerlink" href="#in-numbers" title="Permanent link">#</a></h2>
 <table>
 <thead>
