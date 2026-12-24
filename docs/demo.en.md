@@ -61,7 +61,7 @@ The announced split is the one users really see. At the end, v37 becomes the sta
 devbox run -- task demo:broken
 ```
 
-The same image, with a production configuration that makes 30% of pages fail. Staging does not use that configuration: its test stays green.
+**Injected failure.** I kept the tested image and deliberately configured production to fail 30% of page requests on the canary. Staging used a different configuration, so its successful test could not catch this. The gateway initially sent only 20% of traffic to the canary.
 
 ```text
   52s  PR 20 fusionnée
@@ -79,7 +79,7 @@ The canary is withdrawn 37 seconds after the merge, with nobody stepping in. Onl
 devbox run -- task demo:rollback
 ```
 
-The canary protected users, but Git still describes the broken configuration. The command reverts the PR:
+**Why I reverted the PR.** All 40 requests were already reaching v5, but the rollout was still `Degraded`. Routing traffic back had left the faulty configuration in Git, the source Argo CD reads. I reverted the PR to restore the desired state. The final check shows both `Healthy` and 40 responses from v5.
 
 ```text
    1s  à annuler : demo: configuration de prod qui échoue (#20)
