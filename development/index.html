@@ -441,6 +441,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Sur le poste">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#variante-avec-kind-et-tilt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variante avec kind et Tilt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -616,6 +633,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Sur le poste">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#variante-avec-kind-et-tilt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variante avec kind et Tilt
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -661,7 +695,7 @@
 
 
 <h1 id="avant-la-fusion">Avant la fusion<a class="headerlink" href="#avant-la-fusion" title="Permanent link">#</a></h1>
-<p>Deux façons d'essayer un changement avant qu'il parte en promotion : sur son poste, sans Kubernetes, puis dans un environnement à soi, créé par la PR.</p>
+<p>Avant la PR, on essaie les changements sur son poste. Une fois la PR ouverte, on peut demander une adresse temporaire pour sa relecture.</p>
 <h2 id="sur-le-poste">Sur le poste<a class="headerlink" href="#sur-le-poste" title="Permanent link">#</a></h2>
 <p>Dans <code>promote-lab-app</code> :</p>
 <div class="highlight"><pre><span></span><code>devbox<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>task<span class="w"> </span>dev<span class="w">    </span><span class="c1"># http://localhost:8080</span>
@@ -689,6 +723,8 @@
 </tbody>
 </table>
 <p>Le code est monté dans le conteneur : on développe dans l'image qui sera livrée, sans la reconstruire à chaque essai.</p>
+<h3 id="variante-avec-kind-et-tilt">Variante avec kind et Tilt<a class="headerlink" href="#variante-avec-kind-et-tilt" title="Permanent link">#</a></h3>
+<p>Compose reste le choix par défaut. Pour voir une modification non poussée dans un pod, suivre <a href="https://github.com/naqa92-portfolio-projects/promote-lab-app#variante-locale-avec-kind-et-tilt">l’essai kind + Tilt de l’application</a>. Tilt synchronise <code>main.py</code> et relance Python dans le même pod. Le cluster local est jetable et indépendant de celui de la livraison. Aucun commit ni label de PR n’est requis.</p>
 <h2 id="dans-la-pr">Dans la PR<a class="headerlink" href="#dans-la-pr" title="Permanent link">#</a></h2>
 <p>Poser le label <code>preview</code> sur une PR de <code>promote-lab-app</code> suffit. Dans le cluster, Argo CD lit la liste des PR toutes les 30 secondes et crée un environnement pour chacune :</p>
 <pre class="mermaid"><code>flowchart LR

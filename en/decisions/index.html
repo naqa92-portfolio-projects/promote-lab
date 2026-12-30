@@ -1110,7 +1110,7 @@
 <p><strong>What it costs</strong>: renaming a column takes two versions, one that adds and one that removes.</p>
 <h2 id="developing-without-kubernetes">Developing without Kubernetes<a class="headerlink" href="#developing-without-kubernetes" title="Permanent link">#</a></h2>
 <p>A cluster on every developer's machine costs memory and time, for questions that rarely come up while writing code. Docker Compose runs the same image, with the code mounted inside. Whatever depends on Kubernetes shows up in the preview, the first deployment off the developer's machine.</p>
-<p><strong>What it costs</strong>: a second file that describes the application. When there are too many services to fit on one machine, Tilt or mirrord take over.</p>
+<p><strong>What it costs</strong>: a second file that describes the application. The <a href="../development/#optional-local-cluster-with-kind-and-tilt">kind and Tilt variant</a> runs code in a pod before the PR. When services outgrow the local machine, mirrord can connect local code to a shared cluster.</p>
 <h2 id="a-preview-on-demand">A preview on demand<a class="headerlink" href="#a-preview-on-demand" title="Permanent link">#</a></h2>
 <p>One environment per PR makes it possible to try a change before merging it. It is only created when the PR carries a label, because most PRs are reviewed without one. The cluster is the one reading the list of PRs: CI still has no access to the cluster.</p>
 <table>

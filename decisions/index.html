@@ -1110,7 +1110,7 @@
 <p><strong>Ce que ça coûte</strong> : renommer une colonne demande deux versions, une qui ajoute et une qui retire.</p>
 <h2 id="developper-sans-kubernetes">Développer sans Kubernetes<a class="headerlink" href="#developper-sans-kubernetes" title="Permanent link">#</a></h2>
 <p>Un cluster sur le poste de chaque développeur coûte de la mémoire et du temps, pour des questions qui se posent rarement en écrivant du code. Docker Compose lance la même image, avec le code monté dedans. Ce qui dépend de Kubernetes se voit dans la preview, premier déploiement hors du poste.</p>
-<p><strong>Ce que ça coûte</strong> : un second fichier qui décrit l'application. Quand il y a trop de services pour tenir sur un poste, Tilt ou mirrord prennent le relais.</p>
+<p><strong>Ce que ça coûte</strong> : un second fichier qui décrit l'application. La <a href="../development/#variante-avec-kind-et-tilt">variante kind et Tilt</a> sert à essayer le code dans un pod avant la PR. Si les services dépassent la capacité du poste, mirrord permet de travailler avec un cluster partagé.</p>
 <h2 id="une-preview-a-la-demande">Une preview à la demande<a class="headerlink" href="#une-preview-a-la-demande" title="Permanent link">#</a></h2>
 <p>Un environnement par PR permet d'essayer un changement avant de le fusionner. Il n'est créé que si la PR porte un label, car la plupart des PR se relisent sans. C'est le cluster qui va lire la liste des PR : la CI n'a toujours aucun accès au cluster.</p>
 <table>
