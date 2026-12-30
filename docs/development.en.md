@@ -1,6 +1,6 @@
 # Before the merge
 
-Two ways to try a change before it sets off: on your own machine, without Kubernetes, then in an environment of its own, created by the PR.
+Try changes locally before opening a PR. Once the PR is open, you can request a temporary URL for review.
 
 ## On your machine
 
@@ -18,6 +18,10 @@ The command also starts PostgreSQL and applies the [migrations](database.md): 6 
 | `Dockerfile` or dependencies | Compose rebuilds the image and starts it again | 2 to 6 s |
 
 The code is mounted into the container: you develop in the image that will ship, without rebuilding it for each attempt.
+
+### Optional local cluster with kind and Tilt
+
+Compose remains the default. To try unpushed code in a pod, follow the [kind and Tilt walkthrough in the app repository](https://github.com/naqa92-portfolio-projects/promote-lab-app#variante-locale-avec-kind-et-tilt). Tilt syncs `main.py` and restarts Python in the same pod. The disposable cluster runs separately from the delivery cluster. No commit or PR label is required.
 
 ## In the PR
 

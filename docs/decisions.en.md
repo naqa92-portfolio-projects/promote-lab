@@ -118,7 +118,7 @@ Reverting a version brings its image back, not its schema. A reverse migration w
 
 A cluster on every developer's machine costs memory and time, for questions that rarely come up while writing code. Docker Compose runs the same image, with the code mounted inside. Whatever depends on Kubernetes shows up in the preview, the first deployment off the developer's machine.
 
-**What it costs**: a second file that describes the application. When there are too many services to fit on one machine, Tilt or mirrord take over.
+**What it costs**: a second file that describes the application. The [kind and Tilt variant](development.en.md#optional-local-cluster-with-kind-and-tilt) runs code in a pod before the PR. When services outgrow the local machine, mirrord can connect local code to a shared cluster.
 
 ## A preview on demand
 

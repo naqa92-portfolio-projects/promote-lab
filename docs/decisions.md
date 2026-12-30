@@ -118,7 +118,7 @@ Annuler une version ramène son image, pas son schéma. Une migration inverse su
 
 Un cluster sur le poste de chaque développeur coûte de la mémoire et du temps, pour des questions qui se posent rarement en écrivant du code. Docker Compose lance la même image, avec le code monté dedans. Ce qui dépend de Kubernetes se voit dans la preview, premier déploiement hors du poste.
 
-**Ce que ça coûte** : un second fichier qui décrit l'application. Quand il y a trop de services pour tenir sur un poste, Tilt ou mirrord prennent le relais.
+**Ce que ça coûte** : un second fichier qui décrit l'application. La [variante kind et Tilt](development.md#variante-avec-kind-et-tilt) sert à essayer le code dans un pod avant la PR. Si les services dépassent la capacité du poste, mirrord permet de travailler avec un cluster partagé.
 
 ## Une preview à la demande
 
