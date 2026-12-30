@@ -1,6 +1,6 @@
 # Avant la fusion
 
-Deux façons d'essayer un changement avant qu'il parte en promotion : sur son poste, sans Kubernetes, puis dans un environnement à soi, créé par la PR.
+Avant la PR, on essaie les changements sur son poste. Une fois la PR ouverte, on peut demander une adresse temporaire pour sa relecture.
 
 ## Sur le poste
 
@@ -18,6 +18,10 @@ La commande lance aussi PostgreSQL et applique les [migrations](database.md) : 6
 | `Dockerfile` ou dépendances | Compose reconstruit l'image et la relance | 2 à 6 s |
 
 Le code est monté dans le conteneur : on développe dans l'image qui sera livrée, sans la reconstruire à chaque essai.
+
+### Variante avec kind et Tilt
+
+Compose reste le choix par défaut. Pour voir une modification non poussée dans un pod, suivre [l’essai kind + Tilt de l’application](https://github.com/naqa92-portfolio-projects/promote-lab-app#variante-locale-avec-kind-et-tilt). Tilt synchronise `main.py` et relance Python dans le même pod. Le cluster local est jetable et indépendant de celui de la livraison. Aucun commit ni label de PR n’est requis.
 
 ## Dans la PR
 
